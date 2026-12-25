@@ -16,3 +16,5 @@ sh get.sh PHerc0139-constraints.zip
 ```
 
 Or by hand: download all parts of a zip, then join them with `cat PHerc0139-surfaces.zip.part* > PHerc0139-surfaces.zip` and compare the result with `SHA256SUMS`.
+
+These are automatic results that nobody has checked by hand. How often their turn numbers are right is measured on the [first page of turncount](https://github.com/YKZidan/turncount#how-good-are-the-numbers). They are made from the open data of the [Vesuvius Challenge](https://scrollprize.org), and their licence is CC BY-NC 4.0, like that of the data.
