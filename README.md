@@ -48,7 +48,7 @@ This is a small test: slices 15200 to 15600 of PHercParis4 and 2,000 steps on a 
 | PHerc0139 | 1200 to 8400 | 117 | 3,141 cm² | 29,340 | 0.9 |
 | PHerc1447 (Grand Prize), older version | all 24,297 | 113 | 7,783 cm² | 41,644 | in parts |
 
-The surfaces and constraints of the first three (782 MB) are finished but not uploaded yet. The hours are for one computer with four cores and 16 GB of memory that was busy with other work too. "In parts" means that a scroll was done in several sittings and the time was not measured. PHerc1447 was made with a version from the day before, whose lines are longer but less sure.
+The surfaces and constraints of the first three can be downloaded from the [results branch](../../tree/results) (782 MB). The hours are for one computer with four cores and 16 GB of memory that was busy with other work too. "In parts" means that a scroll was done in several sittings and the time was not measured. PHerc1447 was made with a version from the day before, whose lines are longer but less sure.
 
 ![Three strips of papyrus from inside PHerc. 125 with its fibers](docs/img/PHerc0125_strips.jpg)
 
@@ -110,7 +110,7 @@ The turn numbers can also be compared with surfaces that exist. `turncount audit
 You need Linux or macOS, Python 3.10 or later and a C++17 compiler (g++ or clang). It has been tested on Linux with Python 3.13 and 3.14 and g++ 13.
 
 ```sh
-git clone https://github.com/YKZidan/turncount
+git clone --single-branch https://github.com/YKZidan/turncount
 cd turncount
 python -m venv .venv
 source .venv/bin/activate
