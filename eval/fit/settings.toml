@@ -1,0 +1,74 @@
+# Every setting of villa's spiral fitter that this test changes, and why.
+#
+# Names are those of villa's config.py at commit ecd2c46. Whatever is not named here keeps its
+# default. The slab (z_begin, z_end), the number of steps, the seed and the source of the spacing
+# can also be given as options of fit.py.
+#
+# villa's defaults are for 30,000 steps on a graphics card, over a whole scroll. This is a small
+# version for a CPU: one slab, fewer steps, fewer samples per step. It shows what the constraints
+# do to a fit. It does not make a fit that is good enough to unroll a scroll.
+
+# ---- environment variables that the fitter reads -------------------------------------------------
+[environment]
+# Default: the graphics card, if there is one. Set, so that the test runs the same everywhere.
+FIT_SPIRAL_DEVICE = "cpu"
+# Default 0. The flow field is enlarged in three passes along one axis each, which is faster on a
+# CPU. The values can differ by float rounding.
+FIT_SPIRAL_SEP_UPSAMPLE = "1"
+
+# ---- what goes into every fit --------------------------------------------------------------------
+[every_fit]
+# Default true. Patches, fibers and absolute turn numbers were checked or placed by hand. The test
+# asks what a fit does without them, and fibers and labels are needed to score it.
+input_use_verified_patches = false
+input_use_fibers = false
+input_use_pcl_absolute = false
+# Default false. Surface tracks are found automatically. Without them only the normals would say
+# where the sheets are.
+input_use_tracks = true
+# Default "winding_model": the spacing of turns from the published winding inference, which exists
+# for few scrolls. "grad_mag" takes it from the lasagna density.
+dense_spacing_mode = "grad_mag"
+# Default 16 voxels. Leaves out points of a constraint that are closer than this to the last one.
+# Turns are about 15 voxels apart here, so it would take whole turns out of a line.
+pcl_unattached_pcl_min_point_spacing = 0.0
+# Default 16 voxels. Removes the tracks around constraints. Off, so that all fits see the same
+# tracks.
+track_exclusion_radius = 0.0
+
+# ---- made smaller for a CPU ----------------------------------------------------------------------
+# Default 30000.
+optimizer_num_training_steps = 2000
+# Default 3e-5. Ten times larger, because there are 15 times fewer steps.
+optimizer_learning_rate = 3e-4
+# Default 2. Half the work per step.
+model_num_flow_stages = 1
+# Default 16 voxels. A coarser flow field with about a third of the cells.
+model_flow_voxel_resolution = 24
+# Samples per step. villa scales its defaults with the height of a fit; for 400 slices they become
+# 2021 tracks, 2526 normals, 189 points for the smoothness, 1035 on the outer shell and 5389 pairs
+# of the winding inference. The numbers here are used as they are, without that scaling.
+sample_count_tracks_per_step = 900
+sample_count_dense_normal_points = 1000
+sample_count_regularisation_points = 190
+sample_count_shell_samples = 512
+# These two only count with --spacing winding_model.
+sample_count_winding_model_relative_pairs = 2000
+sample_count_winding_model_density_pairs = 2000
+
+# ---- only in fits with constraints ---------------------------------------------------------------
+[with_constraints]
+# Default 2, against 50 for tracks. Without more weight the constraints hardly count.
+loss_weight_unattached_pcl_radius = 20.0
+# Default 4. A second loss that snaps a constraint onto whole turns of the fit late in the run. It
+# would hold a region in place that is still off by a turn.
+loss_weight_unattached_pcl_dt = 0.0
+# Default 84, which villa scales to 4 for 400 slices. Constraints drawn per step, used as it is.
+sample_count_unattached_pcls_per_step = 100
+
+# ---- first step of a loss, as [step, of so many steps] -------------------------------------------
+[start_after]
+# Default: step 25000 of 30000. These losses snap tracks and patches onto whole turns. They start
+# after the same share of a shorter fit; without this they would never start.
+loss_start_track_dt = [25000, 30000]
+loss_start_patch_dt = [25000, 30000]

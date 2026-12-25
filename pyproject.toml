@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=77", "pybind11>=2.12"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "turncount"
+version = "0.1.0"
+description = "Numbers the turns of a rolled papyrus scroll and unrolls it, on a plain CPU"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Youssef Zidan" }]
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.26", "scipy>=1.11", "numcodecs>=0.12", "urllib3>=2", "pillow>=10"]
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+
+[project.scripts]
+turncount = "turncount.cli:main"
+
+[tool.setuptools]
+packages = ["turncount"]
+package-dir = { "" = "src" }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
