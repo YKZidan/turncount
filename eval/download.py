@@ -3,6 +3,8 @@
   labels    turn numbers placed by hand on PHercParis4, 2.5 MB
   patches   about 22,500 hand-checked surface patches of PHercParis4, 500 MB once saved
   rays      turns along rays as a neural network of the challenge team sees them, 170 MB
+  segments  published surfaces of the Grand Prize scrolls PHerc1447, PHerc0800 and PHerc0211,
+            8 MB
   wraps     finished turns 23 to 59 of PHerc0139 as surfaces, 60 MB
 
 Files that are already there are kept, so an interrupted download can be started again.
@@ -21,6 +23,7 @@ import numpy as np
 from common import SPIRAL_DATA
 from PIL import Image
 
+from turncount.scroll import Scroll
 from turncount.volumes import BUCKET, fetch, list_folder, scroll_metadata
 
 Image.MAX_IMAGE_PIXELS = None       # some surfaces are larger than Pillow's limit for pictures
@@ -28,6 +31,7 @@ Image.MAX_IMAGE_PIXELS = None       # some surfaces are larger than Pillow's lim
 LABELS = ("relative_windings", "abs_winding")
 RAY_FILES = ("ray_origin_zyx", "ray_step_zyx", "crossing_t", "crossing_offsets")
 RAY_SHARDS = 7
+SEGMENT_SCROLLS = ("PHerc1447", "PHerc0800", "PHerc0211")
 WRAP_VOLUME = "20250728140407"      # the scan that the prediction of PHerc0139 was made on
 
 
@@ -78,11 +82,27 @@ def wrap_folders(cache: Path) -> dict[str, str]:
     return folders
 
 
+def segment_folders(scroll: str, cache: Path) -> dict[str, str]:
+    """Folder of every published surface of a scroll in the frame of the prediction, by its name."""
+    volume = Scroll(scroll, cache.parent).volume
+    folders = {}
+    for segment in scroll_metadata(scroll, cache)["segments"].values():
+        for item in segment["data"]:
+            if (
+                item["type"] == "tifxyz-transformed"
+                and item["parameters"]["target_volume"] == volume
+                and "superseded_by" not in (item.get("properties") or {})
+            ):
+                folders[segment["suffix"]] = item["origins"][0]["path"]
+    return folders
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
-    parser.add_argument("what", nargs="+", choices=("labels", "patches", "rays", "wraps"))
+    parser.add_argument("what", nargs="+",
+                        choices=("labels", "patches", "rays", "segments", "wraps"))
     parser.add_argument("--truth", type=Path, default=Path("truth"), help="folder to fill")
     options = parser.parse_args()
     truth = options.truth
@@ -98,6 +118,12 @@ def main() -> None:
         for name, folder in wrap_folders(truth / "cache").items():
             for file in ("x.tif", "y.tif", "z.tif"):
                 jobs.append((save, folder + file, truth / "wraps" / name / file))
+    if "segments" in options.what:
+        for scroll in SEGMENT_SCROLLS:
+            folder = truth / "segments" / scroll
+            folder.mkdir(parents=True, exist_ok=True)
+            for name, key in segment_folders(scroll, truth / "cache").items():
+                jobs.append((save_patch, key, folder / f"{name}.npz"))
     if "patches" in options.what:
         (truth / "patches").mkdir(parents=True, exist_ok=True)
         for folder in list_folder(f"{SPIRAL_DATA}verified_patches/")[0]:

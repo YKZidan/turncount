@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 
 from . import _core
-from .settings import WINDOW_MARGIN
+from .settings import AXIS_SPIKE, WINDOW_MARGIN
 from .volumes import (
     ZarrArray, fetch_cached, list_folder, load_slab, scroll_metadata, volume_orientation
 )
@@ -28,6 +28,23 @@ class Frame:
     def coordinates(self) -> dict[str, object]:
         """The declaration that vc_object_ingest reads from surfaces and point collections."""
         return {"volume_uuid": self.volume, "scale_factor": self.scale}
+
+
+def without_spikes(axis: np.ndarray, most: float) -> np.ndarray:
+    """The axis without points that lie further than `most` voxels beside their two neighbours.
+
+    The angle of every node is taken around the axis. Where a single point of it is wrong by many
+    turns, nothing around that height can be unrolled.
+    """
+    while len(axis) > 3:
+        below, here, above = axis[:-2], axis[1:-1], axis[2:]
+        part = (here[:, :1] - below[:, :1]) / np.maximum(above[:, :1] - below[:, :1], 1e-6)
+        beside = np.linalg.norm((below + part * (above - below) - here)[:, 1:3], axis=1)
+        worst = int(beside.argmax())
+        if beside[worst] <= most:
+            break
+        axis = np.delete(axis, worst + 1, 0)
+    return axis
 
 
 def angles(position: np.ndarray, axis: np.ndarray) -> np.ndarray:
@@ -145,8 +162,16 @@ class Scroll:
         if axis_volume == field_volume and field_volume != self.volume:
             inverse = np.linalg.inv(self.to_field[:, :3])
             axis = (axis - self.to_field[:, 3]) @ inverse.T
-            return axis[np.argsort(axis[:, 0])]
-        return axis / scale if scale != 1.0 else axis
+            axis = axis[np.argsort(axis[:, 0])]
+        elif scale != 1.0:
+            axis = axis / scale
+        kept = without_spikes(axis, AXIS_SPIKE)
+        if len(kept) < len(axis):
+            left_out = sorted(set(axis[:, 0].astype(int)) - set(kept[:, 0].astype(int)))
+            print(f"{self.name}: {len(left_out)} points of the published axis lie far beside their "
+                  f"neighbours and are left out, at slices {', '.join(map(str, left_out))}",
+                  flush=True)
+        return kept
 
     def window(self, z0: int, z1: int, axis: np.ndarray, threads: int) -> _core.WindowGraph:
         """Reads the slices z0 to z1 into memory, ready to be turned into nodes and links."""

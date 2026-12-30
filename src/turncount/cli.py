@@ -26,13 +26,16 @@ STEPS = {
     "unroll": "give every node its length along the spiral",
     "surfaces": "write one tifxyz surface per turn",
     "constraints": "write winding constraints as VC3D point collections",
+    "store": "write the turn numbers in the fitter's default input format",
+    "patches": "write the sure parts of all turns as numbered patches for the fitter",
     "check": "write a quality sheet: how well the result agrees with its own evidence",
     "flatten": "lay some turns over many slices flat, as one tifxyz surface",
     "audit": "check finished surfaces: is each one turn away from the next?",
     "picture": "draw the unrolled strip, or a slice with numbered nodes",
     "run": "all steps from reading to the quality sheet; starts where it left off",
 }
-RUN = ("read", "solve", "repeat", "join", "seams", "unroll", "surfaces", "constraints", "check")
+RUN = ("read", "solve", "repeat", "join", "seams", "unroll", "surfaces", "constraints", "store",
+       "check")
 WITHOUT_SENSE = ("axis", "read")        # steps whose result does not depend on it
 
 
@@ -113,6 +116,9 @@ def make_parser() -> argparse.ArgumentParser:
                          help="draw this slice with numbered nodes instead of the strip")
     picture.add_argument("--numbers", action="store_true",
                          help="write the turn numbers on the slice; best for a small square")
+    picture.add_argument("--in-order", action="store_true",
+                         help="colours that go once from the innermost to the outermost turn of "
+                              "the scroll, instead of seven that repeat")
     picture.add_argument("--surfaces", type=Path, nargs="+", metavar="FOLDER",
                          help="draw the outlines of these tifxyz surfaces on the slice instead of "
                               "the nodes")
@@ -171,8 +177,8 @@ def run_step(step: str, options: argparse.Namespace) -> None:
     import numpy as np
 
     from . import (
-        audit, axis, check, constraints, evidence, flatten, join, lengths, pictures, solver,
-        surfaces,
+        audit, axis, check, constraints, evidence, flatten, join, lengths, patches, pictures,
+        solver, store, surfaces,
     )
     from .job import Band, Job
 
@@ -199,7 +205,7 @@ def run_step(step: str, options: argparse.Namespace) -> None:
             if options.surfaces:
                 image = pictures.draw_outlines(job, *place, options.surfaces)
             else:
-                image = pictures.draw_slice(job, *place, options.numbers)
+                image = pictures.draw_slice(job, *place, options.numbers, options.in_order)
             pictures.save_picture(image, options.out)
             return
         if options.flat is not None:
@@ -231,6 +237,8 @@ def run_step(step: str, options: argparse.Namespace) -> None:
         "unroll": lambda: lengths.unroll(job, options.jobs),
         "surfaces": lambda: surfaces.write_surfaces(job, scroll().frame, options.jobs),
         "constraints": lambda: constraints.write_constraints(job, scroll().frame),
+        "store": lambda: store.write_winding_store(job, scroll().frame.coordinates),
+        "patches": lambda: patches.write_patches(job, scroll().frame),
         "check": lambda: check.write_report(job),
         "flatten": lambda: flatten.write_flat(job, scroll().frame, *options.turns, *options.slices),
         "audit": lambda: audit.audit(job, options.surfaces),

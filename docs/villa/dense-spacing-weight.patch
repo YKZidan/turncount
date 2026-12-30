@@ -1,0 +1,21 @@
+diff -ruN a/spiral-fitting/configs/wind_model/wind_model_w600.json b/spiral-fitting/configs/wind_model/wind_model_w600.json
+--- a/spiral-fitting/configs/wind_model/wind_model_w600.json	1970-01-01 00:00:00.000000000 +0000
++++ b/spiral-fitting/configs/wind_model/wind_model_w600.json	2026-12-28 21:13:35.535770511 +0000
+@@ -0,0 +1,5 @@
++{
++    "dense_spacing_mode": "winding_model",
++    "loss_weight_dense_spacing": 600.0,
++    "shell_min_confidence": 0.0
++}
+diff -ruN a/spiral-fitting/descriptions.json b/spiral-fitting/descriptions.json
+--- a/spiral-fitting/descriptions.json	2026-12-27 20:23:23.344355316 +0000
++++ b/spiral-fitting/descriptions.json	2026-12-28 21:13:35.559698066 +0000
+@@ -216,7 +216,7 @@
+     "loss_weight_sym_dirichlet": "Weight of the symmetric Dirichlet regulariser on the scroll-to-spiral mapping within the sheet. It penalises in-surface stretching or compression and strongly resists collapse and folds. 0 disables it.",
+     "loss_weight_dense_normals": "Weight of the dense normals loss, which aligns the fitted sheet orientation with the precomputed surface-normal volume at points sampled throughout the scroll. Needs the normals input; 0 disables it.",
+     "loss_weight_fiber_directions": "Weight of the fiber direction loss, which penalises predicted fiber axes that point out of the fitted winding's surface, weighted by prediction confidence. It constrains local sheet orientation only, not which winding. Needs the fiber directions input; 0 disables it.",
+-    "loss_weight_dense_spacing": "Weight of the main dense spacing loss. In winding_model mode it makes fitted winding differences between distant crossing pairs on neural winding-inference rays match the inferred ones; in grad_mag mode it makes each fitted winding span one winding of the gradient-magnitude density. 0 disables it.",
++    "loss_weight_dense_spacing": "Weight of the main dense spacing loss. In winding_model mode it makes fitted winding differences between distant crossing pairs on neural winding-inference rays match the inferred ones; in grad_mag mode it makes each fitted winding span one winding of the gradient-magnitude density. 0 disables it. The residual is in windings, while the track, patch and point-collection losses are in spiral voxels, so at 12 it is weak beside them. In short fits on PHercParis4 without point collections, 600 counted windings far better. In grad_mag mode a high weight needs a dense_grad_mag_factor that fits the scroll.",
+     "loss_weight_umbilicus": "Weight of the umbilicus loss, which pulls the umbilicus (the scroll's central axis) onto the centre of the fitted spiral. 0 disables it.",
+     "loss_weight_shell_outer": "Weight of the outer shell loss, which pulls the outermost fitted winding (shell_outer_winding_idx) onto the scroll's outer shell surface. Needs the shell input; 0 disables it.",
+     "dense_min_spacing_d_min_wv": "Minimum gap between adjacent windings enforced by the minimum-spacing barrier, in the model's radial units (the same units as the nominal spacing per winding). Sampled gaps below it are penalised to stop windings collapsing together. Raising it resists compression more strongly. Active in every dense spacing mode.",

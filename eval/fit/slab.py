@@ -3,6 +3,9 @@
 A slab is 400 slices of PHercParis4. All positions are in voxels of level 2 of the 2.4 um scan
 20260411134726, so one voxel is 9.6 um. That is the frame of the published spiral dataset, of
 turncount's results and of the fits.
+
+For another scroll there is no such dataset. Its inputs come ready made in one folder (option
+--inputs), in which scroll.json says what differs from PHercParis4.
 """
 from __future__ import annotations
 
@@ -11,7 +14,7 @@ import json
 import os
 import subprocess
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import numpy as np
@@ -28,6 +31,16 @@ class Slab:
 
     work: Path
     z0: int
+    inputs: Path | None = None      # folder with everything, for another scroll
+    scroll: str = "PHercParis4"
+    voxel_um: float = 9.6
+    sense: str = "CW"               # rolling direction, as villa calls it
+    settings: dict = field(default_factory=dict)        # of the fitter, for this scroll only
+
+    @classmethod
+    def from_folder(cls, folder: Path) -> Slab:
+        """A slab of another scroll, with all its files in one folder."""
+        return cls(folder, inputs=folder, **json.loads((folder / "scroll.json").read_text()))
 
     @property
     def z1(self) -> int:
@@ -35,17 +48,17 @@ class Slab:
 
     @property
     def root(self) -> Path:
-        return Path(self.work) / "fit"
+        return self.inputs or Path(self.work) / "fit"
 
     @property
     def public(self) -> Path:
         """Public files that do not depend on the slab."""
-        return self.root / "public"
+        return self.inputs or self.root / "public"
 
     @property
     def folder(self) -> Path:
         """Inputs that were cut out or made for this slab, and its fits."""
-        return self.root / f"z{self.z0:05d}"
+        return self.inputs or self.root / f"z{self.z0:05d}"
 
     @property
     def fields_name(self) -> str:
@@ -59,6 +72,11 @@ class Slab:
     @property
     def crossings_file(self) -> Path:
         return self.folder / "crossings.npz"
+
+    @property
+    def patches_file(self) -> Path:
+        """The hand-checked surface patches that reach into the slab."""
+        return self.folder / "patches.npz"
 
     @property
     def held_out_file(self) -> Path:
@@ -171,10 +189,10 @@ def write_collections(path: Path, lines: list[Line]) -> None:
     path.write_text(json.dumps(content))
 
 
-def numbered_labels(slab: Slab) -> list[Line]:
-    """Groups of points with turn numbers placed by hand, as far as they lie in the slab."""
+def numbered_labels(slab: Slab, file: str = "relative_windings.json") -> list[Line]:
+    """Groups of points with known turn numbers, as far as they lie in the slab."""
     lines = []
-    for line in read_collections(slab.public / "relative_windings.json"):
+    for line in read_collections(slab.public / file):
         part = longest_part_inside(line.position, slab)
         turn = line.turn[part]
         if len(turn) > 1 and np.isfinite(turn).all():
@@ -185,7 +203,8 @@ def numbered_labels(slab: Slab) -> list[Line]:
 def same_turn_labels(slab: Slab) -> list[Line]:
     """Lines of points that people have marked as lying on one turn."""
     lines = []
-    for line in read_collections(slab.public / "same_windings.json"):
+    file = slab.public / "same_windings.json"
+    for line in read_collections(file) if file.exists() else []:
         position = line.position[longest_part_inside(line.position, slab)]
         if len(position) > 1:
             lines.append(Line(line.name, position, np.zeros(len(position))))
@@ -194,7 +213,10 @@ def same_turn_labels(slab: Slab) -> list[Line]:
 
 def fibers(slab: Slab) -> list[Line]:
     """Papyrus fibers that people have traced. A fiber stays on one turn."""
-    with np.load(slab.public / "fibers.npz") as data:
+    file = slab.public / "fibers.npz"
+    if not file.exists():
+        return []
+    with np.load(file) as data:
         all_points = np.split(data["position"], data["offsets"][1:-1])
     lines = []
     for number, points in enumerate(all_points):

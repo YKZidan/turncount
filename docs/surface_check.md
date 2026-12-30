@@ -16,6 +16,10 @@ The distances say the same without any turn number, because neighbours are usual
 
 *The scan at slice 4400 with the outlines of the published surfaces. Left: w041 (green) and w042 (blue). Right: w045 (green), w046 (blue), and the sheet between them and w047 that no surface follows.*
 
+## Others were first
+
+All three findings had been reported in the challenge's tracker before we ran this, in ways that don't use turn numbers from turncount: w045 and w046, and the missing sheet before w047, in [#1547](https://github.com/ScrollPrize/villa/issues/1547) (nerln, August 2026) and [#3060](https://github.com/ScrollPrize/villa/issues/3060) (EconLearn), and w041 and w042 in a comment on #1547 (damsolanke, October 2026). [#3076](https://github.com/ScrollPrize/villa/issues/3076) (mrluker) measures all three again over the whole height and lists more places. [#2167](https://github.com/ScrollPrize/villa/issues/2167) (ChaseHendrick) shows that w036 lies inside w034 in part of the gap in w035. So take this page as an independent check of theirs, not as news.
+
 ## What is unclear
 
 Where a surface has a gap, `audit` compares the two on either side of it. These places say less:

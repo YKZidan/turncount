@@ -201,6 +201,13 @@ def drop_repeats(constraints: list[Constraint]) -> list[Constraint]:
 def write_collections(
     path: Path, constraints: list[Constraint], kind: str, scroll: str, frame: Frame
 ) -> None:
+    """Writes constraints of a scroll in the coordinates of its frame."""
+    write_points(path, constraints, kind, scroll, frame.coordinates)
+
+
+def write_points(
+    path: Path, constraints: list[Constraint], kind: str, source: str, coordinates: dict | None
+) -> None:
     """Writes VC3D point collections, one per constraint, with relative winding numbers.
 
     Coordinates are x, y, z, as VC3D wants them. The spiral fitter reads such a file as
@@ -220,17 +227,16 @@ def write_collections(
             }
         content = [(entry["p"], entry["wind_a"]) for entry in entries.values()]
         collections[str(number + 1)] = {
-            "uuid": content_uuid(scroll, "constraints", kind, content),
+            "uuid": content_uuid(source, "constraints", kind, content),
             "name": f"{kind}-{number}",
             "color": [0.0, 0.7, 0.6],
             "metadata": {"winding_is_absolute": False},
             "points": entries,
         }
-    save_json(path, {
-        "vc_pointcollections_json_version": "1",
-        "coordinates": frame.coordinates,
-        "collections": collections,
-    }, indent=None)
+    data = {"vc_pointcollections_json_version": "1", "collections": collections}
+    if coordinates:
+        data["coordinates"] = coordinates
+    save_json(path, data, indent=None)
 
 
 def save_points(path: Path, constraints: dict[str, list[Constraint]]) -> None:

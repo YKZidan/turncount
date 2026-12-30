@@ -23,7 +23,8 @@ from turncount.lengths import strip_nodes, unroll
 from turncount.pictures import outlines
 from turncount.settings import SURFACE_STEP
 from turncount.solver import repeat_windows, solve_windows
-from turncount.surfaces import read_tifxyz, write_surfaces, write_tifxyz
+from turncount.store import write_winding_store
+from turncount.surfaces import read_tifxyz, turn_of_columns, write_surfaces, write_tifxyz
 
 TURNS = 8
 
@@ -123,6 +124,19 @@ def test_a_surface_meets_a_slice_where_the_sheet_is(finished):
         np.column_stack([np.full(len(points), 500.0), points])
     )[0]
     assert distance.max() < SURFACE_STEP
+
+
+def test_a_band_with_next_to_nothing_in_it_has_no_turns():
+    winding = np.full((60, 40), np.nan)
+    winding[3, 5] = 7.5         # one point is too little for a column to have a turn
+    assert len(turn_of_columns(winding)) == 0
+
+
+def test_a_band_of_a_few_rows_is_still_cut_into_turns():
+    # what is left at the end of a range can be thinner than the six rows asked for elsewhere
+    winding = np.tile(np.linspace(7.05, 9.95, 60), (4, 1))
+    winding[0] = np.nan
+    assert np.unique(turn_of_columns(winding)).tolist() == [7, 8, 9]
 
 
 def test_surfaces_with_wrong_numbers_are_found(finished, tmp_path):
@@ -371,3 +385,13 @@ def test_repeats_show_where_the_numbers_are_a_guess(tmp_path):
     crosses = outside[turn_apart + PER_TURN] != outside[turn_apart]
     assert (agree[~crosses] == 1).all()
     assert agree[crosses].max() < 1
+
+
+def test_a_store_comes_with_its_settings_and_the_centre_line(finished):
+    write_winding_store(finished, None)
+    told = json.loads((finished.folder / "store_settings.json").read_text())
+    assert told["loss_weight_dense_spacing"] > 12       # the fitter's default hardly counts
+    manifest = json.loads((finished.folder / "winding_inference" / "manifest.json").read_text())
+    assert manifest["num_rays"] > 0 and manifest["num_crossings"] > manifest["num_rays"]
+    assert (finished.folder / "umbilicus.json").exists()
+    assert (finished.folder / "outer_shell" / "x.tif").exists()     # the fitter stops without one

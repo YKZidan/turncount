@@ -1,12 +1,10 @@
 # Every setting of villa's spiral fitter that this test changes, and why.
-#
-# Names are those of villa's config.py at commit ecd2c46. Whatever is not named here keeps its
-# default. The slab (z_begin, z_end), the number of steps, the seed and the source of the spacing
-# can also be given as options of fit.py.
-#
-# villa's defaults are for 30,000 steps on a graphics card, over a whole scroll. This is a small
-# version for a CPU: one slab, fewer steps, fewer samples per step. It shows what the constraints
-# do to a fit. It does not make a fit that is good enough to unroll a scroll.
+#  Names are those of villa's config.py at commit ecd2c46. Whatever is not named here keeps its
+# default. A fit with --inputs also gets the settings in scroll.json of that folder. The slab
+# (z_begin, z_end), the number of steps, the seed and the source of the spacing can also be given as
+# options of fit.py.  villa's defaults are for 30,000 steps on a graphics card, over a whole scroll.
+# This is a small version for a CPU: one slab, fewer steps, fewer samples per step. It shows what
+# the constraints do to a fit. It does not make a fit that is good enough to unroll a scroll.
 
 # ---- environment variables that the fitter reads -------------------------------------------------
 [environment]
@@ -66,9 +64,22 @@ loss_weight_unattached_pcl_dt = 0.0
 # Default 84, which villa scales to 4 for 400 slices. Constraints drawn per step, used as it is.
 sample_count_unattached_pcls_per_step = 100
 
+# ---- only in fits with patches -------------------------------------------------------------------
+[with_patches]
+# The default. All other settings for patches keep villa's defaults, too.
+input_use_verified_patches = true
+
 # ---- first step of a loss, as [step, of so many steps] -------------------------------------------
 [start_after]
 # Default: step 25000 of 30000. These losses snap tracks and patches onto whole turns. They start
 # after the same share of a shorter fit; without this they would never start.
 loss_start_track_dt = [25000, 30000]
 loss_start_patch_dt = [25000, 30000]
+
+[with_store]
+# villa's defaults for a winding store, but for the last line. The fitter trusts the outer shell only
+# within a few voxels of a row of it, and leaves out every winding pair where it does not. The
+# published shell has a row every 20 voxels, so about 80 % of the pairs were never used (found by
+# wsm-v3-bridge, https://github.com/ToukoUrsin/wsm-v3-bridge). 0 instead of 0.25 uses them all.
+dense_spacing_mode = "winding_model"
+shell_min_confidence = 0.0

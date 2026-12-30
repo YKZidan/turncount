@@ -8,7 +8,8 @@ turn, and only differences within one group of labels are looked at. Columns:
                    is off by less than half a turn. All pairs count alike, so the few long groups,
                    which have most pairs, decide this number
   group mean       the same share in every group, then the mean of the groups
-  neighbours       like the first, but only consecutive labels of a group, which are one turn apart
+  neighbours       like the first, but only consecutive labels of a group. They are one turn apart,
+                   but for a few places where a label is missing in between
   median error     of the difference of a pair, in turns
   fibers           points of traced fibers less than half a turn from the median of their fiber
   same turn        the same for lines of points that people have marked as lying on one turn
@@ -65,9 +66,9 @@ class Median:
         return np.array([np.median(np.concatenate([self.errors[i] for i in d])) for d in draws])
 
 
-def read_truth(slab: Slab, only: Path | None) -> dict[str, list[Line]]:
+def read_truth(slab: Slab, only: Path | None, file: str) -> dict[str, list[Line]]:
     """Labels, fibers and same-turn points of a slab, or only the groups of labels in a file."""
-    labels = [line for line in numbered_labels(slab) if np.ptp(line.turn) > 0]
+    labels = [line for line in numbered_labels(slab, file) if np.ptp(line.turn) > 0]
     if only:
         names = set(json.loads(only.read_text()))
         labels = [line for line in labels if line.name in names]
@@ -96,7 +97,7 @@ def windings_in_fit(folder: Path, truth: dict[str, list[Line]]) -> Windings:
         flow_min_corner_zyx=torch.tensor([low - margin, -radius, -radius]),
         flow_max_corner_zyx=torch.tensor([high + margin, radius, radius]),
         config=config,
-        spiral_outward_sense="CW",
+        spiral_outward_sense=model.get("sense", "CW"),
     )
     spiral.load_state_dict(model["state"])
     spiral.requires_grad_(False)
@@ -202,7 +203,7 @@ def print_table(title: str, columns: list[str], rows: dict[str, list[str]]) -> N
     print("\n".join(lines) + "\n", flush=True)
 
 
-def slab_of(folders: list[Path], work: Path) -> Slab:
+def slab_of(folders: list[Path], work: Path, inputs: Path | None) -> Slab:
     """The slab of the fits, which has to be the same for all of them."""
     import torch
 
@@ -210,7 +211,12 @@ def slab_of(folders: list[Path], work: Path) -> Slab:
               for folder in folders}
     if len({tuple(z) for z in slices.values()}) > 1:
         raise ValueError(f"These fits are of different slabs: {slices}")
-    return Slab(work, int(slices[folders[0]][0]))
+    slab = Slab.from_folder(inputs) if inputs else Slab(work, int(slices[folders[0]][0]))
+    for folder in folders:
+        sense = torch.load(folder / "model.pt", weights_only=True).get("sense", "CW")
+        if sense != slab.sense:
+            raise ValueError(f"{folder} is a fit with sense {sense}, the scroll has {slab.sense}")
+    return slab
 
 
 def main() -> None:
@@ -218,11 +224,15 @@ def main() -> None:
     parser.add_argument("fits", type=Path, nargs="+", help="folders with a model.pt, plain first")
     parser.add_argument("--only", type=Path,
                         help="JSON list of names: score on these groups of labels only")
+    parser.add_argument("--inputs", type=Path,
+                        help="folder with all inputs of a slab of another scroll")
+    parser.add_argument("--labels", default="relative_windings.json",
+                        help="name of the file with the labels (default: relative_windings.json)")
     add_villa_options(parser)
     chosen = parser.parse_args()
     use_villa(chosen.villa, chosen.threads)
-    slab = slab_of(chosen.fits, chosen.work)
-    truth = read_truth(slab, chosen.only)
+    slab = slab_of(chosen.fits, chosen.work, chosen.inputs)
+    truth = read_truth(slab, chosen.only, chosen.labels)
 
     windings = {folder.name: windings_in_fit(folder, truth) for folder in chosen.fits}
     plain, *others = windings

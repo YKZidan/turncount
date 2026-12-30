@@ -13,6 +13,8 @@ WINDOW = 400                # slices per window
 CELL = 20                   # edge of a cell; two windows share one layer of cells
 WINDOW_MARGIN = 64          # slices read above and below a window, for links that leave it
 MIN_WINDOW_NODES = 50       # a window with fewer nodes is left empty
+AXIS_SPIKE = 400            # voxels beside its neighbours from which a point of a published axis is
+                            # taken for a mistake. Good ones are up to 343 in the scrolls so far
 SAME_AXIS = 0.01            # voxels by which two axes may differ and still count as one
 
 # ---- reading nodes and links -------------------------------------------------------------------
@@ -120,6 +122,13 @@ LINE_REACH = 14.0           # ... and this far to its side
 LINE_AGAINST_COST = 20.0    # voxels of distance that full evidence against a node is worth
 LINE_MIN_LENGTH = 8         # nodes
 
+# The winding store: rays as in the challenge's own one
+RAY_SPACING = 60.0          # voxels between the starts of two rays
+RAY_LENGTH = 192.0          # voxels from the start of a ray to its ends
+RAY_REACH = 14.0             # voxels from a ray to a node that stands for a crossing
+RAY_MIN_FACING = 0.7        # cosine between a ray and the normal of a sheet that it crosses
+RAY_MIN_OUTWARDS = 0.3      # cosine between a ray and the direction away from the axis
+
 # ---- settings of the spiral fitter that go with the constraints --------------------------------
 # With its own defaults the fitter thins the constraints out and hardly weighs them. Weight and
 # number were chosen on one slab of PHercParis4 (slices 8600 to 9000). docs/spiral_fit.md says what
@@ -133,6 +142,24 @@ FIT_SETTINGS = {
     "pcl_unattached_pcl_min_point_spacing": 0.0,
     "track_exclusion_radius": 0.0,
 }
+
+# With the store: the fitter counts its loss for a store in turns and that of tracks in voxels, so at
+# its default weight of 12 a store hardly pulls beside tracks. 600 is the first value tried, on two
+# slabs of PHercParis4, for fits with tracks. The confidence of 0 keeps the pairs that a shell with few
+# points drops, like the published one of PHercParis4.
+STORE_SETTINGS = {
+    "dense_spacing_mode": "winding_model",
+    "shell_min_confidence": 0.0,
+    "loss_weight_dense_spacing": 600.0,
+    "loss_weight_shell_outer": 0.0,     # turncount's shell says where the store ends, no more
+}
+
+# ---- numbered patches for the spiral fitter -----------------------------------------------------
+PATCH_SIZE = 24             # cells along each edge of a tile, about 4.6 mm
+PATCH_TRUST = 0.95          # points with less trust are left out, as in `surely_numbered`
+PATCH_MIN_CELLS = 40        # smaller tiles are left out
+PATCH_POINTS = 24           # points of a tile that carry its number
+PATCH_SEAM = 0.1            # turns that they keep from angle zero
 
 # ---- checking finished surfaces ----------------------------------------------------------------
 AUDIT_SLICES = 40           # a place is this many slices high ...

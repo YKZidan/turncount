@@ -1,6 +1,27 @@
-# Constraints in a spiral fit
+# Stores and constraints in a spiral fit
 
-How to give the constraints of turncount to the spiral fitter of the challenge (`spiral-fitting` in [villa](https://github.com/ScrollPrize/villa)), and why it needs a few settings with them. File and line numbers are those of villa's commit `ecd2c46` of 23 December 2026.
+How to give what turncount writes to the spiral fitter of the challenge (`spiral-fitting` in [villa](https://github.com/ScrollPrize/villa)), and why it needs a few settings with them. File and line numbers are those of villa's commit `ecd2c46` of 23 December 2026.
+
+## Give a store weight
+
+**This is the shorter way, and in our short fits it did at least as well as the lines below.** Name the store (`winding_inference/`) with its `umbilicus.json` in the inputs, import the outer shell (section 2) and merge the `store_settings.json` that lies beside it into your settings:
+
+| Setting | Default | Here | Why |
+|---|---|---|---|
+| `dense_spacing_mode` | `"winding_model"` | the same | Reads the store. |
+| `loss_weight_dense_spacing` | 12 (`config.py:645`) | 600 | See below. |
+| `shell_min_confidence` | 0.25 | 0 | With the published shell of PHercParis4 the default leaves out about 80 % of the pairs of a store (found by [wsm-v3-bridge](https://github.com/ToukoUrsin/wsm-v3-bridge)). With the shells that turncount makes, both values keep nearly all. |
+| `loss_weight_shell_outer` | 1.0 | 0 | turncount's shell says where the store ends, not where the papyrus does. Leave this line out if you use a real shell. |
+
+It works for any store, and for a fit without one, whose spacing comes from the lasagna volumes. There the density has to be right, though: with a heavy weight the fit follows `dense_grad_mag_factor`, right or wrong. On PHercParis4 the default 0.25 left the count at 52 %, and 0.161, which we took from labels, gave 82 %.
+
+**Why 12 is light.** The loss for the spacing counts in turns, and the losses for tracks, patches and constraints count in voxels of the spiral, where a turn starts out 16 voxels wide. So a fitted turn that spans two real ones costs 12, or 4.5 with a store, whose loss is a Huber loss that bends at half a turn (`winding_model_huber_delta`). A track with half of its points a turn off costs about 50 x 8 = 400.
+
+**What it did.** On six blocks of PHercParis4 the plain fit went from 50.8 to 81.7 % of turns right, the challenge's store from 56.5 to 85.4 %, and turncount's from 57.3 to 92.0 %. Fewer traced fibers stay on one turn: 3.5 points without a store and 0.4 with the challenge's, or 9.0 and 3.6 after a correction of the spacing. The fits had 2,000 steps, tracks, and no patches checked by hand. With such patches in place of the tracks the challenge's store, made along a fit that used these labels, went from 72.2 to 89.4 % on five blocks (two seeds), after a trial on another block that showed little. In one pair of fits five times as long the fit at 12 didn't catch up (45.4 against 88.7 %). A full one may. 600 is the first value we tried, and a heavy weight enforces wrong numbers too. [All numbers and limits](../eval/fit/README.md#one-number-the-weight-of-the-spacing).
+
+The rest of this page is about the constraint lines. With the store at that weight they may not be needed.
+
+## The constraints
 
 With the fitter's own defaults the constraints are read but hardly count: on a slab of 400 slices, 4 of them are drawn per step, some of their points are thinned out, and they weigh 2 where a track weighs 50. `constraints/fit_settings.json` changes that.
 
@@ -26,8 +47,14 @@ No `--derive-uuids`, `--volume-uuid` or `--scale-factor` is needed. Every collec
 ## 2. What the fit needs besides
 
 - **An input manifest** (`--inputs`) with the volume, the facts of the scroll and the umbilicus (villa's README, "Input manifest"). The two orientation properties from the public metadata give the rolling direction by the same rule that turncount uses.
-- **An outer shell**: a surface in the store with the tag `spiral-outer-shell`. The fit stops without one (`object_store_inputs.py:827`) unless `input_use_outer_shell` is false (`fit_session.py:365` and `421`).
-- **A source for the spacing of turns.** The default, `"dense_spacing_mode": "winding_model"` (`config.py:625`), needs a winding inference, which does not exist for every scroll. Without one, set `"dense_spacing_mode": "grad_mag"`. It takes the spacing from the lasagna volumes, so the manifest has to name them (`fit_session.py:390`).
+- **An outer shell**: a surface in the store with the tag `spiral-outer-shell`. The fit stops without one (`object_store_inputs.py:827`). Don't switch `input_use_outer_shell` off to get around that: the fitter then leaves out the winding inference as well, without a word (`fit_session.py:413`), and no setting for its weight has any effect. If your scroll has no published shell, turncount writes one beside every store, `outer_shell/`: the outermost crossing in every direction, 15 voxels further out. For a store of another maker, `python -m turncount.shell winding_inference umbilicus.json outer_shell` makes it. Import it with
+
+  ```sh
+  vc_object_ingest --db scroll.vcobj --author me --tag spiral-outer-shell --surface outer_shell
+  ```
+
+  `python eval/fit/check_store.py FOLDER --z0 9000 --z1 9400` then says, with villa's own code and without a fit, how many pairs of the store the fitter would count.
+- **A source for the spacing of turns.** The default, `"dense_spacing_mode": "winding_model"` (`config.py:625`), needs a winding inference. turncount writes one into `winding_inference/`; the challenge's models can make one too. With either, look at `"shell_min_confidence"`: on PHercParis4 the default leaves out about 80 % of the pairs ([wsm-v3-bridge](https://github.com/ToukoUrsin/wsm-v3-bridge)), and 0 keeps them. The same number decides where the outer shell counts in the fit, so 0 changes that, too. Without a winding inference, set `"dense_spacing_mode": "grad_mag"`. It takes the spacing from the lasagna volumes, so the manifest has to name them (`fit_session.py:390`).
 - **Tracks**, if you want them: they are off by default (`"input_use_tracks"`, `config.py:537`).
 
 The constraints replace none of these. They say how many turns lie between points; normals, tracks and spacing say where the sheets are.
@@ -55,13 +82,46 @@ A constraint none of whose points lies on a verified patch is an "unattached" co
 |---|---|---|---|
 | `loss_weight_unattached_pcl_radius` | 2 (`config.py:634`) | 20 | Weight of that loss. Tracks have 50 (`config.py:640`), and many thousands of them are drawn per step. |
 | `sample_count_unattached_pcls_per_step` | 84 (`config.py:509`) | 2375 | Constraints drawn per step. See below. |
-| `pcl_unattached_pcl_min_point_spacing` | 16 (`config.py:556`) | 0 | A point closer than this many voxels to the last one kept is left out (`spiral_helpers.py:124`). It is meant for dense points along a fiber. Turns can be closer than 16 voxels, so it takes turns out of a constraint: on PHerc0139, slices 4000 to 4800, 12 % of the points of the lines and 26 % of those of the chains. |
+| `pcl_unattached_pcl_min_point_spacing` | 16 (`config.py:556`) | 0 | A point closer than this many voxels to the last one kept is left out (`spiral_helpers.py:124`). It is meant for dense points along a fiber. Turns can be closer than 16 voxels, so it takes turns out of a constraint: on PHerc0139, slices 4000 to 4800, 12 % of the points of the lines and 25 % of those of the chains. |
 | `track_exclusion_radius` | 16 (`config.py:612`) | 0 | Points of tracks within this distance of a constraint are removed (`tracks.py:2191`; the constraints are part of the "trusted geometry", `fit_spiral.py:1660`). It is meant for verified patches, which replace the tracks beside them. A line touches a sheet in one point and replaces nothing. |
 | `loss_weight_unattached_pcl_dt` | 4 (`config.py:635`) | 0 | A second loss that, late in the fit (`fit_spiral.py:873`), snaps a constraint onto whole turns of the current fit. A region that is still off by a turn would be held there. |
 
 **The number of constraints per step.** `fit_spiral.py` multiplies this count, like all its counts, by the number of slices of the fit over 9,500, and rounds it to at least 1 (`scale_counts_for_z_range`, `spiral_helpers.py:81` to `98`; called through `scale_and_split_counts` at `fit_spiral.py:4562`). The file holds the number before scaling: 2375 x 400 / 9500 = 100 constraints per step on a slab of 400 slices, which is what was tested. The default of 84 gives 4. On several GPUs with `optimizer_distributed_split_batch`, the count is then divided among them (`ddp_helpers.py:213`). At most 32 points of a constraint are used per step (`sample_count_unattached_pcl_points_per_step`, `config.py:510`).
 
 Weight and number were chosen on one slab of PHercParis4 (slices 8600 to 9000). They have not been tuned on other scrolls.
+
+## Any other store as lines
+
+The rays of a winding inference store can be given to the fitter as lines too, whoever made it. In [our test](../eval/fit/README.md) that took the challenge's own store from 63.5 to 83.0 % of turns right on PHercParis4, with fibers at 75.9 in place of 77.6 %. Those were fits of 2,000 steps on 400 slices, and it was not one of the questions we had written down before.
+
+```sh
+python -m turncount.rays winding_inference umbilicus.json rays.json --z0 10000 --z1 10400
+```
+
+This writes one line per ray that has at least eight crossings between the two slices, and `fit_settings.json` with the weights. The fit then gets the store as before, `rays.json` as relative windings, and those weights. The numbers are the store's own, and nothing is checked. The files get large (90 MB for 400 slices of that store), and `--every 5` takes only every fifth ray. We have not tried how many rays are needed. It reads any store with the format's `manifest.json`; we have run it on the challenge's and on sheetwalk's.
+
+## Numbered patches instead of lines
+
+**The lines did better.** In the one block where we tried both (slices 8800 to 9200 of PHercParis4, one seed, a block used for tuning), a fit with numbered patches had 68.3 % of the turns right and one with the lines 88.3 %. Both together had 87.7 %. So use the lines. This section is for those who want to go on from there.
+
+A line says how many turns lie between a few points. A numbered patch says more: here is a piece of the sheet, and it is turn 46. The fitter has always taken both, as hand-checked patches and hand-placed absolute numbers. `turncount patches PHerc0139 --z0 4000 --z1 4800` writes them without a hand, from the surfaces of `turncount surfaces`:
+
+- tiles of 24 by 24 cells of every turn, cut down to the points whose trust is at least 0.95 (on PHercParis4 97.6 % of the pairs of such points were right, on PHerc0139 77 %; see [accuracy.md](accuracy.md)). Tiles with fewer than 40 whole cells are left out;
+- `abs_winding.json`, up to 24 points on each tile with the number of its turn. They lie away from the edge, which the fitter trims, and from angle zero, where the number changes.
+
+`python eval/fit/put_patches.py work/.../patches scroll.vcobj` puts both into a store and ties each number to its tile with villa's own search (it needs villa's Python package `vc_object_store`). On slices 10200 to 10600 of PHercParis4 villa's unchanged `fit_spiral.py` read them that way. With another importer, import the tiles as patches and the file as point collections, in the frame described above, and let villa link them.
+
+Then the fit needs, besides section 2:
+
+| Setting | Default | Here | Why |
+|---|---|---|---|
+| `input_use_verified_patches` | on | on | Reads the tiles. |
+| `input_use_pcl_absolute` | on | on | Reads the numbers. |
+| `sample_count_absolute_winding_pcls` | 48 | 64 per step after scaling | A slab of 400 slices would otherwise get 2 numbered patches per step (see "The number of constraints per step"). |
+| `sample_count_absolute_winding_points_per_pcl` | 4 | 1 | All points of a tile say the same. |
+| `shell_outer_winding_idx` | 130 | number of the outermost turn | With absolute numbers the shell has to lie on the right turn as well. |
+
+The tiles are automatic. Where turncount is a whole turn off and does not see it, the patch carries the wrong number and the fitter believes it. Keep them apart from patches that people have checked.
 
 ## With annotations made by hand in the same store
 

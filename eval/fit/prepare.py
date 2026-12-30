@@ -20,6 +20,9 @@ Constraint files, all in the same format (VC3D point collections with relative t
   labels        hand-made: every other group of labels, the rest is held out for the scoring
   fibers        hand-made: the published fiber traces, as lines of points on one turn each. These
                 have no turn numbers, so they only tie a turn to itself
+  inference     the published winding inference as lines: every ray, with its crossings numbered from
+                the inside out. This gives the challenge's own turn counts the same loss and the same
+                weight as turncount's lines
 
 The run of turncount is found with --work, --run-z0 and --run-z1. Without them it is a run over
 just the slab: turncount run PHercParis4 --z0 15200 --z1 15600. Files that exist are kept.
@@ -36,7 +39,9 @@ from pathlib import Path
 
 import numpy as np
 import urllib3
-from slab import Line, Slab, numbered_labels, options, write_collections
+from slab import (
+    Line, Slab, longest_part_inside, numbered_labels, options, write_collections
+)
 
 from turncount import settings
 from turncount.job import Job, need, save_npz
@@ -59,6 +64,7 @@ FIELD_VOXEL = 4             # the fields have one voxel for 4 x 4 x 4 of the sla
 BRICK = 32                  # edge of a brick of a field, in its voxels
 BRICKS_AT_ONCE = 256
 CONNECTIONS = 32
+RAY_REACH = 600             # voxels in height between the origin of a ray and its last crossing
 FIBER_SPACING = 20          # voxels between two points of a fiber that is given to a fit
 FIBER_MIN_LENGTH = 40       # voxels; a shorter piece of a fiber is left out
 
@@ -338,6 +344,31 @@ def fiber_pieces(slab: Slab) -> list[Line]:
     return lines
 
 
+def inference_lines(slab: Slab) -> list[Line]:
+    """Every ray of the winding inference as a line, as far as it lies in the slab."""
+    axis = read_axis(slab)
+    lines = []
+    for folder in sorted((slab.public / "winding_inference").glob("shard_*")):
+        origin, step, t, first, level = (np.load(folder / f"{name}.npy") for name in (
+            "ray_origin_zyx", "ray_step_zyx", "crossing_t", "crossing_offsets", "crossing_level"
+        ))
+        first = first.astype(np.int64)
+        low, high = slab.z0 - RAY_REACH, slab.z1 + RAY_REACH
+        for ray in np.flatnonzero((origin[:, 0] > low) & (origin[:, 0] < high)):
+            here = slice(first[ray], first[ray + 1])
+            position = (origin[ray] + t[here, None] * step[ray]).astype(float)
+            part = longest_part_inside(position, slab)
+            position, turn = position[part], level[here][part].astype(float)
+            if len(turn) < settings.LINE_MIN_LENGTH:
+                continue
+            centre = np.stack([np.interp(position[:, 0], axis[:, 0], axis[:, k]) for k in (1, 2)], 1)
+            radius = np.linalg.norm(position[:, 1:] - centre, axis=1)
+            if np.polyfit(turn, radius, 1)[0] < 0:
+                position, turn = position[::-1], -turn[::-1]
+            lines.append(Line(f"ray-{len(lines)}", np.round(position, 2), turn - turn[0]))
+    return lines
+
+
 def make_constraints(slab: Slab, kind: str, job: Job) -> None:
     """Writes one constraint file, unless it is there."""
     path = slab.constraints_file(kind)
@@ -350,6 +381,8 @@ def make_constraints(slab: Slab, kind: str, job: Job) -> None:
         write_collections(path, counted_lines(nodes_in_slab(job, slab), read_axis(slab), slab))
     elif kind == "fibers":
         write_collections(path, fiber_pieces(slab))
+    elif kind == "inference":
+        write_collections(path, inference_lines(slab))
     else:
         fed, held_out = split_labels(slab)
         slab.held_out_file.write_text(json.dumps(held_out))
@@ -361,8 +394,9 @@ def make_constraints(slab: Slab, kind: str, job: Job) -> None:
 def main() -> None:
     parser = options(__doc__)
     parser.add_argument("--slab", type=int, default=15200, help="first slice (default: 15200)")
-    parser.add_argument("--constraints", nargs="*", choices=("lines", "count", "labels", "fibers"),
-                        default=["lines"], help="constraint files to make (default: lines)")
+    parser.add_argument("--constraints", nargs="*", default=["lines"],
+                        choices=("lines", "count", "labels", "fibers", "inference"),
+                        help="constraint files to make (default: lines)")
     parser.add_argument("--run-z0", type=int, help="--z0 of the run of turncount")
     parser.add_argument("--run-z1", type=int, help="--z1 of the run of turncount")
     parser.add_argument("--rays", action="store_true",
@@ -378,6 +412,9 @@ def main() -> None:
         bucket.save(name, slab.public / name)
     if "fibers" in chosen.constraints:
         save_fibers(bucket, slab.public / "fibers.npz")
+    if chosen.rays or "inference" in chosen.constraints:
+        print("winding inference ...", flush=True)
+        save_rays(bucket, slab.public / "winding_inference")
     for kind in chosen.constraints:         # first, because a missing run should not cost 2 GB
         make_constraints(slab, kind, job)
 
@@ -390,9 +427,6 @@ def main() -> None:
         save_field(bucket, slab, kind)
     print("tracks ...", flush=True)
     save_tracks(bucket, slab)
-    if chosen.rays:
-        print("winding inference ...", flush=True)
-        save_rays(bucket, slab.public / "winding_inference")
     print(f"The inputs of slab {slab.z0} are in {slab.folder} and {slab.public}")
 
 

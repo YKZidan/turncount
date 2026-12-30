@@ -157,11 +157,19 @@ def read_tifxyz(folder: Path) -> tuple[np.ndarray, dict]:
 
 
 def turn_of_columns(winding: np.ndarray) -> np.ndarray:
-    """Whole turn of every column of the strip: its median winding, made to never go back."""
+    """Whole turn of every column of the strip: its median winding, made to never go back.
+
+    The last band of a range can be only a few rows high, so fewer points are enough there.
+    Empty if no column has enough of them.
+    """
+    enough = min(6, max(1, len(winding) // 2))
     median = np.array([
-        np.nanmedian(column) if np.isfinite(column).sum() > 5 else np.nan for column in winding.T
+        np.nanmedian(column) if np.isfinite(column).sum() >= enough else np.nan
+        for column in winding.T
     ])
     known = np.flatnonzero(np.isfinite(median))
+    if not len(known):
+        return np.zeros(0, int)
     median = np.interp(np.arange(len(median)), known, median[known])
     grows = median[-1] > median[0]
     median = np.maximum.accumulate(median) if grows else np.minimum.accumulate(median)

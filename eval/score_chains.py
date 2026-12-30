@@ -79,7 +79,8 @@ def main() -> None:
         seen, group, turns, answered, right = np.array(rows, float).T
         print(f"{constraint.max() + 1 if len(constraint) else 0} exported {kind}s")
         for title, here in (
-            ("windows seen while tuning", seen == 1), ("windows not used to tune the weights", seen == 0),
+            ("windows seen while tuning", seen == 1),
+            ("windows not used to tune the weights", seen == 0),
             ("all windows", seen >= 0),
         ):
             if here.any():

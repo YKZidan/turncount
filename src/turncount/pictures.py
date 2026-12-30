@@ -21,6 +21,8 @@ TILE = 3000             # length of strip drawn at a time
 SAMPLE_COLUMNS = 600    # columns sampled at a time
 MAX_SLICE = 1100        # a slice wider than this is drawn from a coarser copy of the scan
 TURN_COLOURS = 7        # colours before they repeat
+LAST_HUE = 0.8          # violet, where the colours go from the first to the last turn
+STRAY = (45, 45, 45)    # nodes with a number before the first or after the last turn
 NUMBER_SIZE = 24        # pixels; height of a turn number written on a slice
 NUMBER_REACH = 64       # pixels between a number and the line that the numbers follow
 INK_DEPTHS = tuple(range(-5, 6))        # voxels along the normal that are searched for ink
@@ -177,6 +179,18 @@ def turn_colours() -> list[tuple[int, ...]]:
     ]
 
 
+def colours_in_order(turns: int) -> list[tuple[int, ...]]:
+    """One colour per turn, from red for the first to violet for the last, every other one paler.
+
+    A number that is far off stands out, which it does not where seven colours repeat.
+    """
+    return [
+        tuple(int(255 * c) for c in colorsys.hsv_to_rgb(
+            LAST_HUE * i / max(1, turns - 1), *((1, 1) if i % 2 else (0.75, 0.6))))
+        for i in range(turns)
+    ]
+
+
 def write_numbers(picture: np.ndarray, place: np.ndarray, turn: np.ndarray) -> np.ndarray:
     """Writes every turn number once, along the line through the middle that meets most turns.
 
@@ -206,23 +220,31 @@ def write_numbers(picture: np.ndarray, place: np.ndarray, turn: np.ndarray) -> n
 
 
 def draw_slice(
-    job: Job, z: int, y0: int, x0: int, size: int, numbers: bool = False
+    job: Job, z: int, y0: int, x0: int, size: int, numbers: bool = False, in_order: bool = False
 ) -> np.ndarray:
-    """A square of slice z with every node in its turn's colour, and with turn numbers if asked."""
+    """A square of slice z with every node in its turn's colour, and with turn numbers if asked.
+
+    Seven colours repeat, or with `in_order` they go once from the innermost to the outermost turn.
+    """
     joined = joined_windows(job.refined, job)
     windows = [window for window in joined.values() if window.start <= z < window.start + WINDOW]
     if not windows:
         raise ValueError(f"Slice {z} has no numbered nodes")
     picture, step, zoom = slice_background(job, z, y0, x0, size, sheets=not numbers)
-    colours = turn_colours()
+    first, last = turn_span(joined)
+    colours = colours_in_order(last - first + 1) if in_order else turn_colours()
     dot = max(1, zoom * 3 // 2)
     nodes = windows[0].nodes()
     near = np.abs(nodes.position[:, 0] - z) < 12
     place = (nodes.position[near, 1:] - (y0, x0)) / step * zoom
-    turn = np.floor(nodes.winding[near]).astype(int) - turn_span(joined)[0]
+    turn = np.floor(nodes.winding[near]).astype(int) - first
     inside = ((place >= 0) & (place < picture.shape[:2])).all(1)
     for (y, x), number in zip(place[inside].astype(int), turn[inside]):
-        picture[max(0, y - dot):y + dot, max(0, x - dot):x + dot] = colours[number % TURN_COLOURS]
+        if in_order:
+            colour = colours[number] if 0 <= number < len(colours) else STRAY
+        else:
+            colour = colours[number % TURN_COLOURS]
+        picture[max(0, y - dot):y + dot, max(0, x - dot):x + dot] = colour
     return write_numbers(picture, place[inside], turn[inside]) if numbers else picture
 
 

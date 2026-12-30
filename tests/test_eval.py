@@ -93,3 +93,37 @@ def test_the_interval_draws_whole_groups(monkeypatch):
     assert group_interval(good, np.ones(100), group) == "25.0% to 100.0%"
     assert group_interval(good[:25], np.ones(25), group[:25]) == "one group"
 
+
+
+def test_a_fair_test_can_give_the_spacing_another_weight(monkeypatch):
+    """The settings of both kinds of fit stay as they are, but for the number that is given."""
+    import tomllib
+
+    monkeypatch.syspath_prepend(str(EVAL / "fit"))
+    from fair_test import changed_text
+
+    for file in ("settings.toml", "baseline.toml"):
+        text = (EVAL / "fit" / file).read_text()
+        before = tomllib.loads(text)
+        for name in ("loss_weight_dense_spacing", "dense_grad_mag_factor"):
+            after = tomllib.loads(changed_text(text, name, 0.5))
+            assert after["every_fit"].pop(name) == 0.5
+            before["every_fit"].pop(name, None)
+            after["every_fit"].pop("dense_grad_mag_factor", None)
+            assert after["every_fit"] == {
+                key: value for key, value in before["every_fit"].items()
+                if key != "dense_grad_mag_factor"
+            }
+
+
+def test_a_fair_test_reads_what_a_fit_gets(monkeypatch):
+    monkeypatch.syspath_prepend(str(EVAL / "fit"))
+    from fair_test import Source, read_source
+
+    assert read_source("a/store") == Source("a/store")
+    assert read_source("a/store,lines.json") == Source("a/store", "lines.json")
+    assert read_source("a/store,lines.json@600") == Source("a/store", "lines.json", 600)
+    assert read_source("@600") == Source(weight=600)
+    for wrong in ("", ",lines.json", "store@600,lines.json", "store@", "@-5", "@inf", "a@b/store"):
+        with pytest.raises(ValueError):
+            read_source(wrong)

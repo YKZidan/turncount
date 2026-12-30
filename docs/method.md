@@ -8,7 +8,7 @@ For each scroll, all from the open-data bucket of the Vesuvius Challenge:
 
 - the **m7 surface prediction**, thresholded at 0.2, of which only "surface or not" is used;
 - the **lasagna volumes** `nx` and `ny` (two components of the sheet normal, whose sign is arbitrary) and `grad_mag` (winding density: how many turns are crossed per voxel along the normal);
-- the published **axis** (umbilicus), if there is one.
+- the published **axis** (umbilicus), if there is one. Points that lie more than 400 voxels beside the line between their neighbours are taken for mistakes and left out, with a message (PHerc0211 has six near slices 13400 and 16000, PHerc0800 two near its upper end).
 
 Where the lasagna volumes were made on another scan than the surface prediction, the published transform between the two scans maps positions, and its transpose maps normals back.
 
@@ -24,7 +24,7 @@ The scroll is worked on in windows of 400 slices, plus one layer of cells that t
 - each lies close to the tangent plane of the other (the two offsets cancel on a smoothly bent sheet; their mean may be 2 + 0.12 x distance), and
 - at least 0.6 of the straight way between them has surface within one voxel. This share is called the *contact*.
 
-**Next-sheet links ("steps").** From every node a walk goes along the normal, outwards and inwards, in steps of half a voxel, following the normal field, until it has left its own sheet, crossed a gap, and reached the middle of the next one. The link goes to the node closest to that place. On the way the winding density is summed up. The density volumes are off by a factor that differs between scrolls, so the sum is divided by the *usual gap*: the median over well supported steps in the same window, measured in two rounds. The result is called the *span* of the step: about 1 for a normal gap, about 2 where the prediction missed a sheet.
+**Next-sheet links ("steps").** From every node a walk goes along the normal, outwards and inwards, in steps of half a voxel, following the normal field, until it has left its own sheet, crossed a gap, and reached the middle of the next one. The link goes to the node closest to that place. On the way the winding density is summed up. The density volumes are off by a factor that differs between scrolls, so the sum is divided by the *usual gap*: the median over well supported steps in the same window, measured in two rounds. (The run over the whole of PHercParis4 is the exception: it was given 1.38 with `--usual-gap`. Measured, it is 1.24 on slices 15200 to 15600.) The result is called the *span* of the step: about 1 for a normal gap, about 2 where the prediction missed a sheet.
 
 **Which way is out.** The direction away from the axis is wrong where a scroll is crushed. So every node starts with the cosine between its normal and that direction, and 200 sweeps replace it by the weighted mean of its neighbours' values (weight: contact for sheet links, half the cleanness of the gap for steps, and 0.02 for the starting value). Where the result is negative, the normal is turned round.
 

@@ -1,5 +1,6 @@
 include LICENSE README.md
 recursive-include src/cpp *.hpp *.cpp
 recursive-include tests *.py
-recursive-include eval *.py
+recursive-include eval *.py *.md *.toml
 recursive-include docs *.md
+recursive-include axes *.npy
