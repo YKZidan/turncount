@@ -99,3 +99,29 @@ By the rule that we wrote before these fits, 150 holds there: it has at least tw
 | 600 up to step 2,000, then down to 12 at step 4,000 | 90.5 / 92.1 / 88.8 | 73.0 / 82.1 / 83.3 |
 
 By the rule written before, the falling weight fails: it doesn't keep both the count of 600 and at least half of the fibers. It is not better than a constant 150. No rule was written for 150 against 12 and 600. Two blocks and one seed are a first sign and no more.
+
+## A third scroll
+
+PHerc. 332, two blocks of 400 slices, sheetwalk's store, tracks, 2,000 steps at 3e-4, seed 1. The yardstick is fibers whose turn numbers were placed by people: 194 in the whole scroll, 44 and 42 in these blocks, which have the most. No label went into a fit. For each fiber: the share of other fibers one to ten turns away that have the right number of turns between them, as it is / after each fit's own best correction of the spacing.
+
+| first slice | fibers | weight 12 | weight 150 | fiber points on one turn, 12 and 150 |
+|---|---|---|---|---|
+| 6000 | 44 | 34.3 / 41.9 % | 59.9 / 59.9 % | 81.3 and 75.8 % |
+| 4400 | 42 | 21.5 / 28.1 % | 37.9 / 41.3 % | 75.2 and 71.8 % |
+| mean | | 27.9 / 35.0 % | 48.9 / 50.6 % | 78.3 and 73.8 % |
+
+By the rule that we wrote before these fits, 150 is ahead on a third scroll: on both blocks, and by at least 5 points in the mean. This is a first result. The same rule asks for fits with smaller steps on both blocks, and those count if they disagree. They and a third block (slices 2,800 to 3,200) are not done, and will be added here whatever they say. Neighbouring turns are mixed: 79.8 and 76.9 % on the first block, where 150 is behind, 61.8 and 73.3 % on the second. Over all distances 17.7 and 30.9 %, 10.8 and 17.1 %, so far apart most counts are still wrong. Two blocks, one seed, large steps.
+
+## What it costs the surface
+
+A right count is not yet a good surface. So we also asked the six fits with smaller steps on Scroll 1 (checked patches, the challenge's store, seed 1) how well their surface lies on the papyrus. We looked at this after those fits existed, no rule was written before, and the checked patches were in the fit.
+
+| | 14,000 to 14,400: 12 / 150 / 600 | 16,800 to 17,200: 12 / 150 / 600 |
+|---|---|---|
+| points of checked patches within 5 voxels of the fitted surface | 73.7 / 70.3 / 63.4 % | 77.8 / 71.8 / 66.6 % |
+| points on their patch's main turn | 94.5 / 92.7 / 89.0 % | 96.6 / 95.2 / 91.4 % |
+| jumps to another turn per metre of patch | 184 / 233 / 344 | 125 / 170 / 305 |
+| share of the surface with predicted ink | 5.2 / 5.2 / 5.4 % | 7.4 / 7.3 / 7.1 % |
+| pairs right, mean per group | 96.7 / 100.0 / 99.5 % | 54.0 / 85.5 / 80.7 % |
+
+The heavier the weight, the less closely the surface follows the patches that it was given, on both blocks. For traced fibers, which were not in the fits, our earlier short fits at 600 showed no such loss ([numbers](villa/README.md)). The ink is level. So what we can claim for 150 is the count, and not a better unrolled surface.

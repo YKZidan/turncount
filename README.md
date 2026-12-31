@@ -1,6 +1,6 @@
 # turncount
 
-**villa's spiral fitter often miscounts the turns of a rolled scroll. One weight, set to 150 instead of 12, repaired most of that in the one section where it has been tested in full.** We found in small fits that the weight is far too low, and proposed 600. The author of [PatchTies](https://github.com/mikulrai/PatchTies) then tested the idea in full fits on one section of Scroll 1: at 150, 93 % of the hand-marked pairs have the right count, against 76 %. The price is 27 % more jumps along the fibers.
+**villa's spiral fitter often miscounts the turns of a rolled scroll. One weight, set to 150 instead of 12, repaired most of that in the one section where it has been tested in full.** We found in small fits that the weight is far too low, and proposed 600. The author of [PatchTies](https://github.com/mikulrai/PatchTies) then tested the idea in full fits on one section of Scroll 1: at 150, 93 % of the hand-marked pairs have the right count, against 76 %. The price is 27 % more jumps along the fibers. In our small fits the surface also follows the checked patches that it was given a little less closely.
 
 ```json
 {"loss_weight_dense_spacing": 150}
@@ -9,6 +9,8 @@
 ![Full fits of PatchTies at 12, 50, 150 and 600: pairs with the right count go from 76 to 83, 93 and 93 %, jumps along the fibers from 401 to 441, 508 and 628](docs/img/full_fits.png)
 
 *The numbers are those of PatchTies, two fits for each value, drawn by us. The scale on the left begins at 70 %.*
+
+**[Try it with one command](#see-it-for-yourself)**, without a graphics card.
 
 turncount itself numbers the turns of a whole scroll on four CPU cores and writes the file that this weight acts on, a "winding inference store". For seven scrolls [the files are ready](#take-the-files).
 
@@ -25,10 +27,31 @@ villa's spiral fitter has a loss for the spacing of the turns, `loss_weight_dens
 
 - **The gain:** 17 points, at 150 (95 % interval 13 to 22) as at 600 (13 to 23). Nothing else changes: the same patches and the same winding inference.
 - **The price:** the fitted turn jumps more often along a fiber that stays on one sheet, by 27 % at 150 and by 56 % at 600. Along the checked patches in the fit it is 14 and 91 %. Along patches that were held out it is 14 and 52 %.
-- **The surface** gets better in two of PatchTies' measures at 600: it crosses from sheet to sheet 41 times per metre in place of 51, and 64 % of it lies on one winding of the team's own surface, against 53 %. Two others, the area of held-out patches and the share close to a predicted sheet, show no clear change. At 150 only the area of held-out patches was measured, with no clear change.
+- **The surface** gets better in two of PatchTies' measures at 600: it crosses from sheet to sheet 41 times per metre in place of 51, and 64 % of it lies on one winding of the team's own surface, against 53 %. Two others, the area of held-out patches and the share close to a predicted sheet, show no clear change. At 150 only the area of held-out patches was measured, with no clear change. **Our own small fits point to a cost:** on two blocks of Scroll 1, 74 and 78 % of the points of checked patches lie within 5 voxels of the fitted surface at 12, 70 and 72 % at 150, and 63 and 67 % at 600. These patches were in the fits, and no rule was written before. The share of the surface with predicted ink is level ([numbers](docs/weight.md#what-it-costs-the-surface)). So we claim a better count, and not a better unrolled surface.
 - **What we recommend now is 150, not our 600.** To try it, put the line above into `FIT_SPIRAL_CONFIG_OVERRIDES` and compare with your default. In our own fits with smaller steps 150 was ahead of 12 and of 600 on both blocks, and lost few fibers ([below](#one-number-in-the-fitter)).
-- **What is open:** these fits cover one section of one scroll, slices 8,500 to 9,000 of PHerc. Paris 4. The pairs are 1 to 6 turns apart, and PatchTies' author had looked at them while designing the method. That author calls no value the best and wants 150 tested elsewhere before anyone makes it a default. We did that in small fits on PHerc. 139, where it kept at least two thirds of the gain of 600 ([below](#one-number-in-the-fitter)). A full fit there is missing. On Scroll 1 there is room elsewhere, too: in PatchTies' full fits of two other windows of 1,000 slices the default has 73 to 87 % of the pairs right. Nobody has tried 150 there.
+- **What is open:** these fits cover one section of one scroll, slices 8,500 to 9,000 of PHerc. Paris 4. The pairs are 1 to 6 turns apart, and PatchTies' author had looked at them while designing the method. That author calls no value the best and wants 150 tested elsewhere before anyone makes it a default. We did that in small fits on PHerc. 139, where it kept at least two thirds of the gain of 600 ([below](#one-number-in-the-fitter)), and on PHerc. 332, two blocks, one seed, where it raised the pairs right from 28 to 49 % and lowered the fiber points that stay on one turn from 78 to 74 % ([numbers](docs/weight.md#a-third-scroll)). A full fit of either is missing. On Scroll 1 there is room elsewhere, too: in PatchTies' full fits of two other windows of 1,000 slices the default has 73 to 87 % of the pairs right. Nobody has tried 150 there.
 - **We are not the first to raise it.** An open [pull request 3100](https://github.com/ScrollPrize/villa/pull/3100) to villa by praysmld, whose work goes back to November, uses 360 in full fits, in the fitter's other spacing mode (`grad_mag`) and together with a changed loss and a measured density. It also shows a limit: there 600 gave too few turns on PHerc. 343, and 1,000 bent a sheet of PHerc. 0211 until its letters were gone.
+
+## See it for yourself
+
+This fits one small part of Scroll 1 twice with the model and losses of villa's fitter, unchanged, at 12 and at 150, scores both by points that people have placed, and draws the picture below. You need Linux or a Mac with an Apple chip (macOS 14 or newer), git and a C++ compiler, about 6 GB of memory and 3 GB of disk (up to 8 GB on Linux if pytorch.org can't be reached). You need no graphics card. The two fits took 82 minutes on our busy Linux computer. They have not been timed on a Mac yet. The script downloads Python, its packages, the code and 2 GB of public data into one new folder, `check-150` in your home folder, and installs nothing outside it. Two packages that such a fit never uses are replaced by empty ones.
+
+```sh
+curl -fsSLO https://raw.githubusercontent.com/YKZidan/turncount/main/eval/fit/check-150.sh
+bash check-150.sh
+```
+
+![The longest row of hand-placed turns in two small fits: with weight 12, 2 of 43 points have the right count from the first one, with 150 it is 34 of 43](docs/img/check_150.png)
+
+*Slices 16,800 to 17,200 of Scroll 1, 2,000 steps, tracks and the challenge's store, one seed. On our computer: pairs right 28 and 79 %, points of traced fibers that stay on one turn 82 and 83 %. This block shows a large gain. On another one 12 is nearly right already ([both](docs/weight.md#with-smaller-steps)).*
+
+**In your own fit** nothing needs to be installed. `fit_spiral.py` on the command line reads the setting from one variable. (The fit service of VC3D doesn't read it. Set the weight there in the fit's settings.) Put it in front of your usual command, and compare with a run without it:
+
+```sh
+FIT_SPIRAL_CONFIG_OVERRIDES='{"loss_weight_dense_spacing": 150}' python fit_spiral.py ...
+```
+
+If you use overrides already, add the setting inside the same braces. In villa's default mode (`dense_spacing_mode` is `winding_model`) the weight acts through the winding inference store, and only inside the outer shell. In the mode `grad_mag` it acts through the density volume, and needs no store.
 
 ## One number in the fitter
 
@@ -64,7 +87,7 @@ With smaller steps the gain of store and weight together holds, by a rule writte
 - **turncount's store** has no certain lead over the challenge's own one, where there is one: 57 % each at 12, 92 against 85 % at 600. It has not been in a full fit.
 - **For PHerc. 139 sheetwalk's store fitted better.** In the fits with smaller steps, at 600, 72 % of the pairs are right with it and 59 % with turncount's, by AndreasHad's unrolling. By the published turns without five the two are level (57 and 59 %).
 
-[All fits, tables and limits](docs/weight.md). There is [a one-page note with a small patch](docs/villa/README.md), and `eval/fit/fair_test.py` repeats the large-step fits on Scroll 1. The scripts for the fits with smaller steps, for the PHerc. 139 fits and for the scores by AndreasHad's unrolling aren't in this repository yet. [All scores and settings, and an earlier test that was unfair](eval/fit/README.md).
+[All fits, tables and limits](docs/weight.md). There is [a one-page note with a small patch](docs/villa/README.md), and `eval/fit/fair_test.py` repeats the large-step fits on Scroll 1. The scripts for the fits with smaller steps, for the PHerc. 139 and PHerc. 332 fits, for the scores by AndreasHad's unrolling and for the surface measures aren't in this repository yet. [All scores and settings, and an earlier test that was unfair](eval/fit/README.md).
 
 ## Numbers that a second program confirms
 
@@ -121,7 +144,7 @@ sh get.sh PHerc1545-fit.zip
 
 `eval/fit/check_store.py` asks villa's own code whether it would use a store: of these seven it counts 98.8 to 99.9 % of the pairs, and 99.7 to 100 % in the confirmed ones, at the places we asked about. None of the seven has been in a fit yet.
 
-A heavy weight enforces wrong numbers too. Where the count is poor, as on PHerc0332, a lower one may be better. We have not tried that.
+A heavy weight enforces wrong numbers too. Where the count is poor, a lower one may be better. On PHerc. 332, where turncount's own count is weak, 150 still helped with sheetwalk's store. We have not tried it there with ours.
 
 To make them for another scroll:
 
