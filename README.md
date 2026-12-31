@@ -1,71 +1,125 @@
 # turncount
 
-**One setting of the [Vesuvius Challenge](https://scrollprize.org)'s spiral fitter strongly affects how well short fits count turns.** It gives the spacing of turns a weight of 12. Small fits of Scroll 1 that differ in nothing but this weight count far better with 600:
+**villa's spiral fitter often miscounts the turns of a rolled scroll. One weight, set to 150 instead of 12, repaired most of that in the one section where it has been tested in full.** We found in small fits that the weight is far too low, and proposed 600. The author of [PatchTies](https://github.com/mikulrai/PatchTies) then tested the idea in full fits on one section of Scroll 1: at 150, 93 % of the hand-marked pairs have the right count, against 76 %. The price is 27 % more jumps along the fibers.
 
-| pairs of hand-placed points with the right number of turns between them, mean per group | weight 12 | weight 600 |
+```json
+{"loss_weight_dense_spacing": 150}
+```
+
+![Full fits of PatchTies at 12, 50, 150 and 600: pairs with the right count go from 76 to 83, 93 and 93 %, jumps along the fibers from 401 to 441, 508 and 628](docs/img/full_fits.png)
+
+*The numbers are those of PatchTies, two fits for each value, drawn by us. The scale on the left begins at 70 %.*
+
+turncount itself numbers the turns of a whole scroll on four CPU cores and writes the file that this weight acts on, a "winding inference store". For seven scrolls [the files are ready](#take-the-files).
+
+## One setting that gets most wrong turn counts right
+
+villa's spiral fitter has a loss for the spacing of the turns, `loss_weight_dense_spacing`. Its default weight is 12. [Our own fits](#one-number-in-the-fitter) are small ones. **The author of [PatchTies](https://github.com/mikulrai/PatchTies) has tried a heavier one in full fits,** with 30,000 steps and a rule written down first. The fits, the numbers and the values in between are theirs:
+
+| `loss_weight_dense_spacing`, full fits, two seeds each | hand-marked pairs with the right number of turns between them | jumps to another turn along hand-traced fibers |
 |---|---|---|
-| the challenge's store, with patches checked by hand | 72 % | **89 %** |
-| the challenge's store, with tracks | 56 % | **85 %** |
-| no store, with tracks | 51 % | **82 %** |
-| turncount's store, with tracks | 57 % | **92 %** |
+| 12, villa's default | 75.3 and 76.0 % | 406 and 396 |
+| 50 | 80.7 and 85.8 % | 417 and 465 |
+| **150** | **92.5 and 92.7 %** | 505 and 510 |
+| 600 | 93.4 and 92.5 % | 629 and 626 |
+
+- **The gain:** 17 points, at 150 (95 % interval 13 to 22) as at 600 (13 to 23). Nothing else changes: the same patches and the same winding inference.
+- **The price:** the fitted turn jumps more often along a fiber that stays on one sheet, by 27 % at 150 and by 56 % at 600. Along the checked patches in the fit it is 14 and 91 %. Along patches that were held out it is 14 and 52 %.
+- **The surface** gets better in two of PatchTies' measures at 600: it crosses from sheet to sheet 41 times per metre in place of 51, and 64 % of it lies on one winding of the team's own surface, against 53 %. Two others, the area of held-out patches and the share close to a predicted sheet, show no clear change. At 150 only the area of held-out patches was measured, with no clear change.
+- **What we recommend now is 150, not our 600.** To try it, put the line above into `FIT_SPIRAL_CONFIG_OVERRIDES` and compare with your default. In our own fits with smaller steps 150 was ahead of 12 and of 600 on both blocks, and lost few fibers ([below](#one-number-in-the-fitter)).
+- **What is open:** these fits cover one section of one scroll, slices 8,500 to 9,000 of PHerc. Paris 4. The pairs are 1 to 6 turns apart, and PatchTies' author had looked at them while designing the method. That author calls no value the best and wants 150 tested elsewhere before anyone makes it a default. We did that in small fits on PHerc. 139, where it kept at least two thirds of the gain of 600 ([below](#one-number-in-the-fitter)). A full fit there is missing. On Scroll 1 there is room elsewhere, too: in PatchTies' full fits of two other windows of 1,000 slices the default has 73 to 87 % of the pairs right. Nobody has tried 150 there.
+- **We are not the first to raise it.** An open [pull request 3100](https://github.com/ScrollPrize/villa/pull/3100) to villa by praysmld, whose work goes back to November, uses 360 in full fits, in the fitter's other spacing mode (`grad_mag`) and together with a changed loss and a measured density. It also shows a limit: there 600 gave too few turns on PHerc. 343, and 1,000 bent a sheet of PHerc. 0211 until its letters were gone.
+
+## One number in the fitter
+
+This is where the setting comes from: villa's own fitter, unchanged, on blocks of 400 slices, with 2,000 large steps on a CPU. The rules were written before the fits that count. Share of pairs right, mean per group of labels (AndreasHad's rows: all pairs up to ten turns apart):
+
+| small fits, two seeds | weight 12 | weight 600 |
+|---|---|---|
+| Scroll 1, six blocks, no store (density taken from labels. With villa's default 600 has 52 %) | 51 % | 82 % |
+| Scroll 1, six blocks, the challenge's store | 57 % | 85 % |
+| Scroll 1, five blocks, the challenge's store and checked patches | 72 % | 89 % |
+| PHerc. 139, five blocks, turncount's store, by [AndreasHad's unrolling](https://github.com/AndreasHad04/pherc139-unrolled) (automatic, from the challenge's winding model v3, with errors of its own) | 34 % | 64 % |
+| the same fits, by the challenge's published turns without five doubtful ones | 56 % | 70 % |
+
+**150 on the second scroll.** Five blocks of PHerc. 139, small fits, one seed: by AndreasHad's unrolling 33, 55 and 64 % of the pairs are right at 12, 150 and 600, and by the published turns without five doubtful ones 52, 66 and 67 %. By the rule that we wrote before these fits, 150 holds there: it has at least two thirds of the gain of 600, though not all of it. These fits have tracks and large steps, and turncount's store. With every published turn, the doubtful ones too, no gain is certain (28 and 33 %, and 150 is behind 12 on two of five blocks). Without a store the weight brought no certain gain on this scroll.
+
+With smaller steps the gain of store and weight together holds, by a rule written before: on two blocks of PHerc. 139, one seed, 29 % of the pairs are right without a store at 12, and 59 % with turncount's at 600. Of that, the weight alone brings the step from 34 to 59 % (turncount's store at 12 and at 600; 47 to 59 % by the published turns without five), though counting every published turn, one of the two blocks shows no gain.
 
 ![The same row of 44 hand-counted turns in a fit with weight 12 and in one with 600: 7 and 42 of the other 43 points have the right count from the first one](docs/img/weight_before_after.jpg)
 
-*Slice 16920 of Scroll 1, the longest row of hand-placed turns in the test, with the challenge's store and checked patches. Orange: where the fit puts the turns. At 12 it slips by one turn after the eighth point and by another near the end, so everything behind it is off: 7 of 43 points have the right count from the first one, against 42. Counted from the best point it is 32 against 42.*
+*Two short fits. Slice 16920 of Scroll 1, the longest row of hand-placed turns in the test, with the challenge's store and checked patches. Orange: where the fit puts the turns. At 12 it slips by one turn after the eighth point and by another near the end, so everything behind it is off: 7 of 43 points have the right count from the first one, against 42. Counted from the best point it is 32 against 42.*
 
-The only number that changes is `loss_weight_dense_spacing`. To try it in a fit with a winding store:
+- **Why it helps:** at 12 the spacing loss hardly pulls beside the tracks and patches, and the turns are spread wrongly over the radius: too many inside, too few outside. In the short fits with tracks on Scroll 1, that is about half of the gain. We know that because one correction of the spacing, learned from the labels, takes away half of the lead. In the short fits with checked patches it takes away almost nothing, and with smaller steps nearly all: there 600 leads 12 by 14.8 points before the correction and 2.2 after, and 150 by 17.4 and 3.7.
+- **With smaller steps 150 did best.** Two blocks of Scroll 1, checked patches, the challenge's store, a third of the learning rate and three times the steps, one seed. The columns give both blocks, and no rule was written for this comparison:
 
-```json
-{"dense_spacing_mode": "winding_model", "loss_weight_dense_spacing": 600, "shell_min_confidence": 0}
-```
+  | weight | pairs right | points of traced fibers that stay on one turn |
+  |---|---|---|
+  | 12 | 97 and 54 % | 88 and 84 % |
+  | **150** | **100 and 86 %** | 87 and 83 % |
+  | 600 | 100 and 81 % | 83 and 81 % |
 
-The [patch, the command and a one-page note](docs/villa/README.md) are ready. The last value was 0 in our fits at 12 as well.
+  A weight that starts at 600 and falls to 12 [failed](docs/weight.md#with-smaller-steps).
 
-**These are small fits,** 2,000 steps on a CPU where a full one takes 30,000 on a graphics card, with two seeds on five blocks (first row) or six. Nobody has tried it in a full fit yet. In one pair with 10,000 steps both got worse, perhaps because our steps are ten times as large as the fitter's own, and the gap stayed (45.4 against 88.7 %). Without a store the density has to fit the scroll: the 82 % has one taken from labels, and with the fitter's default it is 52 %. Some traced fibers are followed less well.
+- **turncount's store** has no certain lead over the challenge's own one, where there is one: 57 % each at 12, 92 against 85 % at 600. It has not been in a full fit.
+- **For PHerc. 139 sheetwalk's store fitted better.** In the fits with smaller steps, at 600, 72 % of the pairs are right with it and 59 % with turncount's, by AndreasHad's unrolling. By the published turns without five the two are level (57 and 59 %).
 
-**On a second scroll, PHerc. 139,** fits with turncount's store go from 34 to 64 % for pairs up to ten turns apart, judged by [AndreasHad's unrolling](https://github.com/AndreasHad04/pherc139-unrolled). By the challenge's published turns they go from 56 to 70 %, if five doubtful ones are left out (two seeds). [All tests, and what speaks against it](#one-number-in-the-fitter).
+[All fits, tables and limits](docs/weight.md). There is [a one-page note with a small patch](docs/villa/README.md), and `eval/fit/fair_test.py` repeats the fits. [All scores and settings, and an earlier test that was unfair](eval/fit/README.md).
 
-**turncount makes a winding store, an input that this setting can use, for a whole scroll on four CPU cores.** It numbers the turns of a rolled scroll from the public surface prediction and lasagna volumes, in a few hours, and writes the winding store that the fitter reads by default. It needs no graphics card and trains no network (its weights were tuned on parts of Scroll 1). It also writes constraint lines and a surface for every turn, and says which of its numbers are sure. Its lead over the other stores in the table isn't established ([why](#one-number-in-the-fitter)).
+## Numbers that a second program confirms
 
-![A slice of PHerc. 139 with every piece of sheet in the colour of its turn, and a detail with turn numbers](docs/img/PHerc0139_slice4300.jpg)
+turncount makes its store from the public surface prediction and lasagna volumes, for a whole scroll in a few hours. It trains no network (its weights were tuned on parts of Scroll 1). [sheetwalk](https://github.com/musicowololo-source/sheetwalk), by another author, does the same job in another way. For [seven scrolls](#take-the-files), six of them Grand Prize scrolls, we have cut turncount's store down to the numbers that sheetwalk gives as well. They are fewer, and more of them are right. We could check that on a scroll outside the seven:
 
-*PHerc. 139, slice 4300. Left: every numbered piece of sheet in the colour of its turn. There are seven colours, so they repeat. Right: the white square enlarged, with turn numbers counted from the inside. Nobody has corrected anything by hand.*
+| PHerc. 139, five blocks, by [AndreasHad's unrolling](https://github.com/AndreasHad04/pherc139-unrolled): pairs right | 1 turn apart | 2 to 3 | 4 to 6 | 7 to 10 | all of these | pairs that get an answer |
+|---|---|---|---|---|---|---|
+| turncount's store | 98 % | 88 % | 76 % | 62 % | 85 % | 18 % |
+| sheetwalk's store | 91 % | 82 % | 76 % | 69 % | 80 % | 26 % |
+| sheetwalk's, cut to the same size by its own confidence | 96 % | 91 % | 88 % | 86 % | 91 % | 11 % |
+| **what both say** | **98 %** | **94 %** | **91 %** | **89 %** | **94 %** | 11 % |
 
-- **Input files for six Grand Prize scrolls** are [here](#take-the-files), and any other scroll with a surface prediction can be run. We have not tried them in a fit, and nobody knows how many of their numbers are right.
-- **Sure is not equally sure everywhere.** On Scroll 1 it is sure of 74 % of all labelled pairs, and 97.6 % of those are right (98.0 % where it was not tuned). On PHerc. 139 it is sure of 39 %, and 77 % are right, if five published turns are left out that seem to be faulty. With them it is 29 %, and only 35 % are right. On PHerc. 332 it is sure of 15 %, and even for neighbouring turns only 64 % are right.
-- **For the best count of a whole scroll, use another tool.** [sheetwalk](https://github.com/musicowololo-source/sheetwalk) came out a day earlier, numbers all thirteen Grand Prize scrolls and covers more of the papyrus. In a test by its author, [foliation](https://github.com/saksham-loonker/SpiraFolia) has the right turn at 92 % of its points on PHerc0139, sheetwalk at 89 % and turncount at 62 %. [windvote](https://github.com/Polymindefinitivo/windvote) is better over long distances on Scroll 1, and [jury](https://github.com/RaduGoga/jury) fuses four counts, turncount's among them, into a better one. What turncount adds is a store made on a CPU, and a mark on the numbers it is sure of.
-- **Not shown:** a fit of full length, a better unrolling, or a gain on a scroll that has no turn counts yet.
+In each of the five blocks what both say is ahead of sheetwalk's cut store, by 2 to 6 points. sheetwalk counted another scan, so our comparison may be unfair to it: with a stricter one the lead halves. We found this after the stores existed, so it is an observation and not a test with rules set before.
+
+**In a fit the confirmed store is no better than the whole one.** We expected a gain and wrote the rule first. In small fits on two blocks of PHerc. 139, one seed, the pairs right are 59 % with either. So for a fit take a whole store. The confirmed numbers are for checking: a label, a traced surface, or another count.
+
+**A second count tells you more than one program's own confidence.** Among the pairs that sheetwalk is surest of (firmness 98 or more), 93 % are right where turncount agrees, and 80 % where it doesn't. The difference is there in each of the five blocks.
 
 ## Take the files
 
-turncount has numbered these Grand Prize scrolls over their whole height. The [results branch](../../tree/results) has the fitter's default input, a "winding inference store", for six of them and for PHerc0332, each with its constraint lines and the centre line that it belongs to. Surfaces are there for PHerc0125, PHerc0139 and Scroll 1. `turncount run` makes them for the others.
+turncount has numbered these Grand Prize scrolls over their whole height. The [results branch](../../tree/results) has the fitter's default input, a "winding inference store", for six of them and for PHerc0332, each with its constraint lines and the centre line that it belongs to. **For a fit take `NAME-fit.zip`,** which has the whole store and the lines. Or take sheetwalk's, which its author publishes for each of these scrolls and which did better in our small fits. `NAME-confirmed.zip` (10 to 35 MB) has only the numbers that sheetwalk confirms, for checking. Surfaces are there for PHerc0125, PHerc0139 and Scroll 1. `turncount run` makes them for the others, and [`python -m turncount.confirm`](docs/usage.md#keep-only-what-a-second-program-confirms) keeps what a second program says as well.
 
-| Scroll | Slices | Turns | Area of all surfaces | Stable pieces | On the branch |
-|---|---|---|---|---|---|
-| PHerc0191 | 18,977 | 103 | 6,927 cm² | 28% | store, lines |
-| PHerc0257 | 18,872 | 90 | 4,829 cm² | 28% | store, lines |
-| PHerc0813 | 16,993 | 93 | 4,061 cm² | 29% | store, lines |
-| PHerc1218 | 23,247 | 73 | 4,457 cm² | 30% | store, lines |
-| PHerc1545 | 20,961 | 87 | 5,118 cm² | 32% | store, lines |
-| PHerc0125 | 20,840 | 97 | 7,594 cm² | 36% | lines, surfaces |
-| PHerc0211 | 19,416 | 81 | 4,764 cm² | 34% | store, lines |
-| PHerc1447 | 24,297 | 123 | 7,757 cm² | 43% | nothing yet |
+| Scroll | Slices | Turns | Area of all surfaces | Stable pieces | On the branch | Begin with slices (agreement) |
+|---|---|---|---|---|---|---|
+| PHerc0191 | 18,977 | 103 | 6,927 cm² | 28% | confirmed store, store, lines | 3,300 to 4,300 (62 %) |
+| PHerc0257 | 18,872 | 90 | 4,829 cm² | 28% | confirmed store, store, lines | 12,800 to 13,800 (52 %) |
+| PHerc0813 | 16,993 | 93 | 4,061 cm² | 29% | confirmed store, store, lines | 12,600 to 13,600 (55 %) |
+| PHerc1218 | 23,247 | 73 | 4,457 cm² | 30% | confirmed store, store, lines | 14,300 to 15,300 (60 %) |
+| PHerc1545 | 20,961 | 87 | 5,118 cm² | 32% | confirmed store, store, lines | 2,600 to 3,600 (59 %) |
+| PHerc0125 | 20,840 | 97 | 7,594 cm² | 36% | lines, surfaces | |
+| PHerc0211 | 19,416 | 81 | 4,764 cm² | 34% | confirmed store, store, lines | 7,800 to 8,800 (71 %) |
+| PHerc1447 | 24,297 | 123 | 7,757 cm² | 43% | nothing yet | |
 
 ![A film through PHerc. 1545 from one end to the other, with one colour per turn](docs/img/PHerc1545.webp)
 
-*PHerc. 1545, the best-ordered of these scrolls. Red is the innermost turn. Mixed colours mean wrong or unsure numbers, and the thin line around it is its case.*
+*PHerc. 1545. Red is the innermost turn. Mixed colours mean wrong or unsure numbers, and the thin line around it is its case.*
 
-"Stable pieces" is the share of pieces whose number survives at least 95 % of the runs with disturbed evidence. Nobody has placed turn numbers by hand in these scrolls, so we can't say how many of ours are right. sheetwalk has numbered surfaces of all eight. [wsm-v3-bridge](https://github.com/ToukoUrsin/wsm-v3-bridge) has stores of version 3 for PHerc0125 and PHerc1447: try those first. windsync has a field for PHerc0211.
+**Where to begin.** The last column names the 1,000 slices in a row in which the largest share of turncount's numbers is confirmed, and that share (ends with few crossings are left out). PHerc0332 has 600 to 1,600 (68 %). On PHerc. 139 agreement does tell where the count is right: in ten regions (five blocks, inner and outer half) the share of turncount's pairs 3 to 10 turns apart that are right goes from 60 to 88 %, and it rises with the share that sheetwalk confirms (rank correlation 0.83). We looked at that afterwards, on one scroll. It compares places within one scroll, not scrolls with each other, and at places smaller than these it no longer tells.
 
-**Use them in three steps** ([with every setting explained](docs/spiral_fit.md)):
+"Stable pieces" is the share of pieces whose number survives at least 95 % of the runs with disturbed evidence. Nobody has placed turn numbers by hand in these scrolls, so we can't say how many of ours are right, except on PHerc1447, by published surfaces ([below](#where-it-fails)). sheetwalk has numbered surfaces of all eight. [wsm-v3-bridge](https://github.com/ToukoUrsin/wsm-v3-bridge) has stores of version 3 for PHerc0125 and PHerc1447: try those first. windsync has a field for PHerc0211.
+
+This downloads one, joins its parts and checks it:
+
+```sh
+curl -fsSLO https://raw.githubusercontent.com/YKZidan/turncount/results/get.sh
+sh get.sh PHerc1545-fit.zip
+```
+
+**Use it in three steps** ([with every setting explained](docs/spiral_fit.md)):
 
 1. Name `winding_inference` and `umbilicus.json` in the fitter's input manifest.
 2. Import the outer shell, unless your scroll has a real one: `vc_object_ingest --db scroll.vcobj --author me --tag spiral-outer-shell --surface outer_shell`. The fitter stops without a shell. With `input_use_outer_shell` off it runs, but leaves the store out without a word.
-3. Merge `store_settings.json` into your settings. Without it the store has little weight.
+3. Merge `store_settings.json` into your settings. In `NAME-fit.zip` the weight in it is still 600: change it to 150. It also sets `shell_min_confidence` to 0, where the full fits above kept 0.25.
 
-`eval/fit/check_store.py` asks villa's own code whether it would use a store: of these seven it counts 98.8 to 99.9 % of the pairs. None of them has been in a fit yet.
-
-With the weight at 600 the store alone did at least as well as store and lines at 12. Both together at 600 were tried on one block only.
+`eval/fit/check_store.py` asks villa's own code whether it would use a store: of these seven it counts 98.8 to 99.9 % of the pairs, and 99.7 to 100 % in the confirmed ones, at the places we asked about. None of the seven has been in a fit yet.
 
 A heavy weight enforces wrong numbers too. Where the count is poor, as on PHerc0332, a lower one may be better. We have not tried that.
 
@@ -75,44 +129,24 @@ To make them for another scroll:
 turncount run PHerc0826
 ```
 
-## One number in the fitter
+## How far to trust the confirmed numbers
 
-The fitter's loss for the spacing of turns, `loss_weight_dense_spacing`, has the weight 12. A track weighs 50 and a patch 8, but both are measured in voxels, 16 to a turn, and the spacing in turns. We ran the challenge's own fitter on six blocks of PHercParis4, 400 slices each, with two seeds, and asked each fit for the number of turns between points that people have counted. The rules for the weight were written before the fits at 600 on these six blocks, after trials on two others. The one for turncount's store at 12 came after the first result, and the one for checked patches is told below. Every fit, at 12 as well, has `shell_min_confidence` at 0: with the default the fitter leaves out most winding pairs. So 12 isn't quite the fitter as it comes.
+- **It is a filter and repairs nothing.** Where the confirmed store has an answer, turncount's whole one is right just as often. Of the pairs on one ray 40 to 62 % are left on the five blocks, and 23 to 42 % on the seven scrolls. A second check with its own code found that about half of the gain comes from which rays are left.
+- **Agreement is no proof.** Both programs read the same surface prediction and lasagna volumes, so they can make the same mistake.
+- **The yardstick has errors, too.** By the challenge's published turns the gain is there up to six turns apart (4 to 6 apart 70 to 82 %, without five turns that look faulty). Beyond that they are too few to tell.
+- **On Scroll 1** there was less to win: 96.2 to 97.2 % by hand-placed points up to ten turns apart.
+- **On PHerc. 332** it was not enough. By numbered fibers, 28 of 31 confirmed pairs 2 to 3 turns apart are right (46 of 57 in the whole store), but only 17 of 29 at 4 to 10 turns (26 of 65).
+- **The Grand Prize scrolls are harder.** Nobody has placed turn numbers on those six. The two programs agree there on 69 to 78 % of the steps between neighbouring crossings, but on only 17 to 36 % of the pairs about ten turns apart. So at that distance at least one of them is wrong on 64 to 83 % of the pairs, so a whole store is a risk in a fit there, and a heavy weight enforces its errors.
+- **Others have put the two together before:** sheetwalk's author on Scroll 1 and PHerc. 125, with a stricter check of every step.
 
-| 31 groups of labels | weight | right, mean per group | after one correction of the spacing | fibers on one turn |
-|---|---|---|---|---|
-| no store (the lasagna volumes give the spacing) | 12 | 50.8 % | 65.7 % | 76.3 % |
-| no store | **600** | **81.7 %** | 81.5 % | 72.9 % |
-| the challenge's store | 12 | 56.5 % | 72.8 % | 76.7 % |
-| the challenge's store | **600** | **85.4 %** | 86.3 % | 76.4 % |
-| turncount's store | 12 | 57.3 % | 71.8 % | 77.2 % |
-| turncount's store | **600** | **92.0 %** | 90.6 % | 74.7 % |
-| turncount's store and lines | 12 | 84.6 % | 83.3 % | 74.2 % |
+![A slice of PHerc. 139 with every piece of sheet in the colour of its turn, and a detail with turn numbers](docs/img/PHerc0139_slice4300.jpg)
 
-![Share of turns right in each of the six blocks, with the weight at 12 and at 600, without a store, with the challenge's and with turncount's](docs/img/weight_blocks.png)
+*PHerc. 139, slice 4300. Left: every numbered piece of sheet in the colour of its turn. There are seven colours, so they repeat. Right: the white square enlarged, with turn numbers counted from the inside. Nobody has corrected anything by hand.*
 
-![The same for five blocks of PHerc. 139 with turncount's store, judged by AndreasHad's unrolling and by the challenge's published turns](docs/img/weight_pherc139.png)
+## What else to know
 
-*The second scroll, two seeds. Left: every turn, pairs up to ten turns apart. Right: without five turns that look faulty. With them the gain is not certain (below).*
-
-- **The gain comes from the weight alone:** 30.9 points without a store (95 % interval 16.2 to 47.8), 28.9 with the challenge's (17.4 to 42.3) and 34.7 with turncount's (21.0 to 52.0). After the correction 15.9, 13.5 and 18.9 are left, all clear of zero.
-- **With checked patches in place of the tracks** the challenge's store goes from 72.2 % to 89.4 % on five of the six blocks (two seeds): +17.3 (9.5 to 25.4), and +16.8 (9.0 to 24.5) after the correction. Every block gains per group, by 11.7 to 21.7. Over all pairs one of the five loses a point. Fibers stay level. These are the fitter's default inputs, less the traced fibers and the counts that people place, with six times as many patches per step as it would take for a slab this small. How we got here: a trial on a tuning block had shown little (75.3 and 76.8 %), so we ran one seed without a claim in mind. It gained 21.6 points, and we let a second seed decide alone: 76.3 to 89.2 %, +12.9 (3.4 to 24.7). It repeats the same blocks and labels, so it speaks against luck in the fit and not about other scrolls. In it 10 of the 25 groups get better, 3 get worse and 12 stay.
-- **It costs fibers.** Without a store 3.5 points fewer stay on one turn, and 9.0 fewer after the correction. With the challenge's store it is 0.4 and 3.6, with turncount's 2.5 and 6.1.
-- **Other values help too.** A weight of 200 gives 68 % without a store and 88 % with turncount's (one seed), and fibers are hardly worse than at 12. On one tuning block 200 beat 600 by far. 600 is the first value we tried, and we tried nothing higher.
-- **It helped on a second scroll, by two yardsticks.** On five slabs of PHerc. 139 (two seeds) we asked how fits with turncount's store count against [AndreasHad's unrolling](https://github.com/AndreasHad04/pherc139-unrolled), which was made without turncount or a spiral fit. Of pairs up to ten turns apart 63.5 % are right at 600 and 34.1 % at 12, a gain of 29.4 (21.5 to 37.4) points. No turn was left out, and the rule was written before we loaded the files. The gain is largest in the inner 30 turns and gone beyond about 20 turns of distance, where hardly anything is right. That count has errors, too.
-- **By the challenge's published turns the gain is smaller and less certain.** The same fits have 69.8 % at 600 and 55.9 % at 12, a gain of 13.8 (6.8 to 22.1) points. The fitter without a store at 12 has 54.5 %. This leaves out five published turns that seem to be wrong, and we chose them partly with turncount. So we also scored every turn, and only ended the count where others have reported that two of these turns lie on one sheet or that one is missing ([#1547](https://github.com/ScrollPrize/villa/issues/1547), [#3076](https://github.com/ScrollPrize/villa/issues/3076)): 53.3 against 41.9 %, a gain of 11.4 (4.9 to 19.4) points. We looked at that after the result. With every turn and no such break it is 30.8, 28.6 and 25.9 %, and no lead is certain. Without a store the weight alone changed nothing there (55.3 %), as the density in the file's metadata doesn't fit well. [All numbers](eval/fit/README.md#the-weight-on-pherc-139).
-- **It was weaker on two tuning blocks of Scroll 1:** 600 was ahead in three of four comparisons, and behind in all four after each fit's own best correction.
-- **The answers may have helped.** Without a store the fit needs a density, and ours comes from labels of this scroll: with the fitter's default the count at 600 is 52 %, not 82. The challenge's store was made along a fit that had used these labels. turncount's has not seen them, but its weights were tuned on other parts of this scroll.
-- **What we don't claim for turncount.** By our own rule its store has no established lead. At 600 its store is 10.3 points ahead of no store (2.2 to 18.8), but the strictest version of the score isn't clear of zero (8.0, -0.3 to 16.6). It shows no lead over the challenge's. Its lines, which took fits from 57 to 83 % at a weight of 12, show none over the plain fit at 600.
-- **The fits are small:** 2,000 steps on a CPU, where a full one takes 30,000. One pair with 10,000 steps (slices 14000 to 14400, checked patches, one seed) ends at 45.4 % for 12 and 88.7 % for 600. The short fits of this block and seed had 69.3 and 100 %, and with the other seed 95.5 and 100 %. So the longer run made both worse, perhaps because its steps were ten times as large as the fitter's own. It is one block, and no claim. We haven't tried tracks and checked patches together, and we don't know why it works.
-
-[A one-page note and a small patch](docs/villa/README.md) are there for villa's code. `eval/fit/fair_test.py` repeats this, with `--patches` for the first row. [All scores and settings, the earlier tests, and one that was unfair](eval/fit/README.md).
-
-## Together with windsync
-
-[windsync](https://github.com/mevlanayalcin/vesuvius-windsync) solves a smooth winding field for a whole scroll. On all 16,269 labelled pairs of Scroll 1 both tools are right on 76 %. Of the pairs that turncount is sure of, it has 97.6 % right and windsync 81 % (of as many pairs of its own choice 83 % by our rules, and 89 % by a kinder reading that we tried afterwards). Of the others turncount has 12 % and windsync 61 %. After a correction of its scale windsync may lead over all pairs, with 83 %.
-
-So take turncount's number where it is sure and windsync's field, solved from turncount's own store, elsewhere. That gives **86 %** on Scroll 1, where we tried it out. On PHerc. 139, scored once after that, it gives 48 % where turncount alone has 40 %, on pairs up to 11 turns apart and without five surfaces that seem to be faulty. With them, and up to 36 turns apart, it is 22 %, against 15 for turncount and 20 for windsync's field alone. [Rules, intervals and limits](eval/windsync/README.md).
+- **It marks the numbers that it is sure of, and is not equally right everywhere.** On Scroll 1 it is sure of 74 % of all labelled pairs, and 97.6 % of those are right (98.0 % where it was not tuned). On PHerc. 139 it is sure of 39 %, and 77 % are right, if five published turns are left out that seem to be faulty. With them it is 29 %, and only 35 % are right. On PHerc. 332 it is sure of 15 %, and even for neighbouring turns only 64 % are right.
+- **For the best count of a whole scroll, use another tool.** [sheetwalk](https://github.com/musicowololo-source/sheetwalk) came out a day earlier, numbers all thirteen Grand Prize scrolls and covers more of the papyrus. In a test by its author, [foliation](https://github.com/saksham-loonker/SpiraFolia) has the right turn at 92 % of its points on PHerc0139, sheetwalk at 89 % and turncount at 62 %. [windvote](https://github.com/Polymindefinitivo/windvote) is better over long distances on Scroll 1, and [jury](https://github.com/RaduGoga/jury) fuses four counts, turncount's among them, into a better one. sheetwalk writes stores for the fitter as well. For the fullest input to a spiral fit take [sheetvote](https://github.com/samvsnvsn/sheetvote): patches on which several tracings agree, numbered with sheetwalk's windings, for all thirteen Grand Prize scrolls and tested by its author in fits of full length on Scroll 1. Where turncount is unsure, [windsync](https://github.com/mevlanayalcin/vesuvius-windsync)'s field is the better answer, and the two together have 86 % of all labelled pairs of Scroll 1 right, where turncount alone has 76 % and windsync's field from turncount's store 70 % ([test](eval/windsync/README.md)). What turncount adds is a second count to check a first one with, and a mark on the numbers it is sure of.
 
 ## Where it fails
 
@@ -161,4 +195,4 @@ Made by Youssef Zidan. The code and the text were written by an AI coding agent 
 
 ## License
 
-The code is under the [MIT license](LICENSE). What it writes comes from the open data of the Vesuvius Challenge, which is under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/), so the surfaces, constraints and pictures are under that license too. The data is the challenge's dataset "Vesuvius Challenge - CT Scans of Herculaneum Papyri", with its surface, density and ink predictions. How to cite it is on the [data page](https://scrollprize.org/data).
+The code is under the [MIT license](LICENSE). What it writes comes from the open data of the Vesuvius Challenge, which is under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/), so the surfaces, constraints and pictures are under that license too. The confirmed stores hold turncount's numbers, chosen with [sheetwalk](https://github.com/musicowololo-source/sheetwalk)'s data, which is under CC BY-NC 4.0 as well. The data is the challenge's dataset "Vesuvius Challenge - CT Scans of Herculaneum Papyri", with its surface, density and ink predictions. How to cite it is on the [data page](https://scrollprize.org/data).

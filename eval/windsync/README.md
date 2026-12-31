@@ -1,6 +1,6 @@
 # turncount against windsync on PHercParis4
 
-[windsync](https://github.com/mevlanayalcin/vesuvius-windsync) (MIT) solves a smooth winding field for a whole scroll. These scripts put its field and turncount's numbers on the same 16,269 labelled pairs. The [README](../../README.md#together-with-windsync) has the short table.
+[windsync](https://github.com/mevlanayalcin/vesuvius-windsync) (MIT) solves a smooth winding field for a whole scroll. These scripts put its field and turncount's numbers on the same 16,269 labelled pairs. The [README](../../README.md#what-else-to-know) has the short table.
 
 ## All rows
 

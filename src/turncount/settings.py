@@ -144,13 +144,14 @@ FIT_SETTINGS = {
 }
 
 # With the store: the fitter counts its loss for a store in turns and that of tracks in voxels, so at
-# its default weight of 12 a store hardly pulls beside tracks. 600 is the first value tried, on two
-# slabs of PHercParis4, for fits with tracks. The confidence of 0 keeps the pairs that a shell with few
-# points drops, like the published one of PHercParis4.
+# its default weight of 12 a store hardly pulls beside them. 150 counted about as well as 600 in full
+# fits on PHercParis4 by the author of PatchTies, with fewer jumps. Our own short fits used 600. The
+# confidence of 0 keeps the pairs that a shell with few points drops, like the published one of
+# PHercParis4.
 STORE_SETTINGS = {
     "dense_spacing_mode": "winding_model",
     "shell_min_confidence": 0.0,
-    "loss_weight_dense_spacing": 600.0,
+    "loss_weight_dense_spacing": 150.0,
     "loss_weight_shell_outer": 0.0,     # turncount's shell says where the store ends, no more
 }
 

@@ -2,6 +2,10 @@
 
 How to give what turncount writes to the spiral fitter of the challenge (`spiral-fitting` in [villa](https://github.com/ScrollPrize/villa)), and why it needs a few settings with them. File and line numbers are those of villa's commit `ecd2c46` of 23 December 2026.
 
+## Which store to take
+
+A whole one. `NAME-fit.zip` on the results branch has turncount's, and [sheetwalk](https://github.com/musicowololo-source/sheetwalk) publishes one for every Grand Prize scroll. In small fits on two blocks of PHerc. 139 sheetwalk's did better by one yardstick and as well by the other ([table](weight.md#what-a-store-does-to-a-fit)). A store cut down to the numbers that both programs give did no better than turncount's whole one, though more of its pairs are right. Such a store is for checking. `NAME-confirmed.zip` holds one for seven scrolls, and [`python -m turncount.confirm`](usage.md#keep-only-what-a-second-program-confirms) makes others.
+
 ## Give a store weight
 
 **This is the shorter way, and in our short fits it did at least as well as the lines below.** Name the store (`winding_inference/`) with its `umbilicus.json` in the inputs, import the outer shell (section 2) and merge the `store_settings.json` that lies beside it into your settings:
@@ -9,7 +13,7 @@ How to give what turncount writes to the spiral fitter of the challenge (`spiral
 | Setting | Default | Here | Why |
 |---|---|---|---|
 | `dense_spacing_mode` | `"winding_model"` | the same | Reads the store. |
-| `loss_weight_dense_spacing` | 12 (`config.py:645`) | 600 | See below. |
+| `loss_weight_dense_spacing` | 12 (`config.py:645`) | 150 | In `NAME-fit.zip` it is still 600: change it to 150. In full fits by the author of PatchTies, on one section of Scroll 1, 150 counted about as well as 600, with fewer jumps. Our own short fits used 600. See below. |
 | `shell_min_confidence` | 0.25 | 0 | With the published shell of PHercParis4 the default leaves out about 80 % of the pairs of a store (found by [wsm-v3-bridge](https://github.com/ToukoUrsin/wsm-v3-bridge)). With the shells that turncount makes, both values keep nearly all. |
 | `loss_weight_shell_outer` | 1.0 | 0 | turncount's shell says where the store ends, not where the papyrus does. Leave this line out if you use a real shell. |
 
@@ -17,7 +21,7 @@ It works for any store, and for a fit without one, whose spacing comes from the 
 
 **Why 12 is light.** The loss for the spacing counts in turns, and the losses for tracks, patches and constraints count in voxels of the spiral, where a turn starts out 16 voxels wide. So a fitted turn that spans two real ones costs 12, or 4.5 with a store, whose loss is a Huber loss that bends at half a turn (`winding_model_huber_delta`). A track with half of its points a turn off costs about 50 x 8 = 400.
 
-**What it did.** On six blocks of PHercParis4 the plain fit went from 50.8 to 81.7 % of turns right, the challenge's store from 56.5 to 85.4 %, and turncount's from 57.3 to 92.0 %. Fewer traced fibers stay on one turn: 3.5 points without a store and 0.4 with the challenge's, or 9.0 and 3.6 after a correction of the spacing. The fits had 2,000 steps, tracks, and no patches checked by hand. With such patches in place of the tracks the challenge's store, made along a fit that used these labels, went from 72.2 to 89.4 % on five blocks (two seeds), after a trial on another block that showed little. In one pair of fits five times as long the fit at 12 didn't catch up (45.4 against 88.7 %). A full one may. 600 is the first value we tried, and a heavy weight enforces wrong numbers too. [All numbers and limits](../eval/fit/README.md#one-number-the-weight-of-the-spacing).
+**What it did.** On six blocks of PHercParis4 the plain fit went from 50.8 to 81.7 % of turns right, the challenge's store from 56.5 to 85.4 %, and turncount's from 57.3 to 92.0 %. Fewer traced fibers stay on one turn: 3.5 points without a store and 0.4 with the challenge's, or 9.0 and 3.6 after a correction of the spacing. The fits had 2,000 steps, tracks, and no patches checked by hand. With such patches in place of the tracks the challenge's store, made along a fit that used these labels, went from 72.2 to 89.4 % on five blocks (two seeds), after a trial on another block that showed little. All of these fits take steps ten times as large as the fitter's own. **With a third of that step size and three times the steps the lead of 600 goes from 30.7 to 2.9 points on one block and from 20.3 to 26.7 on the other (one seed. With a second one the short fits had 4.5 and 21.7). After each fit's own best correction of the spacing 3.0 and 1.3 points are left, so what the weight brings there is mostly the right spacing.** 600 costs fibers: 4 to 5 points fewer stay on one turn. In full fits by the author of [PatchTies](https://github.com/mikulrai/PatchTies) 150 counts as well as 600 and costs less. So take 150 there ([table](../README.md#one-setting-that-gets-most-wrong-turn-counts-right)). 600 is the first value we tried, and a heavy weight enforces wrong numbers too. [All numbers and limits](../eval/fit/README.md#one-number-the-weight-of-the-spacing).
 
 The rest of this page is about the constraint lines. With the store at that weight they may not be needed.
 

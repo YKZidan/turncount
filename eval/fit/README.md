@@ -1,12 +1,14 @@
 # Do the files help a spiral fit?
 
+The newest fits (150, a falling weight, smaller steps on PHerc. 139 and the confirmed stores) are in [docs/weight.md](../../docs/weight.md).
+
 The older tests on this page run the challenge's own spiral fit (`spiral-fitting` in [villa](https://github.com/ScrollPrize/villa)) twice on one slab of 400 slices of PHercParis4, once as it is and once with the constraint lines of turncount. Then it asks both fits how many turns lie between points whose turn numbers people have placed by hand. No turn numbers placed by hand go into either fit. The centre line of the scroll and its outer shell are the ones the challenge has published.
 
 The fitter's code is not changed. The fit is a small one, made for a CPU: 2,000 steps instead of 30,000, one slab, fewer samples per step. It shows what the lines change in a fit, not how good a full fit is.
 
 ## One number: the weight of the spacing
 
-The fitter's loss for the spacing of turns, `loss_weight_dense_spacing`, weighs 12 by default. We asked what 600 does, on the six blocks of PHercParis4 on which nothing had been tuned (slices 7600, 9600, 13200, 14000, 14800, 16800, 400 each, 31 groups of labels, two seeds). The rules were written before the fits at 600 (the one for turncount's store at 12 after the first result was known), and every pair was scored once. The fits are as small as all others on this page: 2,000 steps, tracks, no patches checked by hand, `shell_min_confidence` 0 in all of them.
+The fitter's loss for the spacing of turns, `loss_weight_dense_spacing`, weighs 12 by default. We asked what 600 does, on the six blocks of PHercParis4 on which nothing had been tuned (slices 7600, 9600, 13200, 14000, 14800, 16800, 400 each, 31 groups of labels, two seeds). The rules were written before the fits at 600 (the one for turncount's store at 12 after the first result was known), and every pair was scored once. The fits are as small as most others on this page: 2,000 steps, tracks, no patches checked by hand, `shell_min_confidence` 0 in all of them.
 
 | spacing from | weight | lines | groups | one constant corrected | two numbers | pairs right, all | neighbours | fibers on one turn | fiber points within 5 voxels |
 |---|---|---|---|---|---|---|---|---|---|
@@ -42,6 +44,13 @@ What we claim: with this weight these fits count better, without a store, with t
   | weight 600 | 85.5 | 76.8 | 82.4 | 85.2 | 88.7 | 90.1 | 93.6 | 65.9 |
 
   The states along the way aren't finished fits: the losses that pull points onto whole turns start at 8,333 steps. The finished short fits of the same block and seed had 69.3 and 100 %. With the second seed the short fit at 12 had 95.5. So the longer run made both worse here, and the gap didn't close. The learning rate was that of the short fits, ten times villa's, which may be why: over 10,000 steps the fits move further in sum than villa's own do in 30,000. So this doesn't show what a full fit does.
+- **Smaller steps.** To see whether the gain comes from the high learning rate: the fits with checked patches again, at 1e-4 in place of 3e-4 (villa has 3e-5) and with 6,000 steps in place of 2,000, seed 1, first slices 14000 and 16800. The rule was fixed before: the gain holds if 600 is ahead on every block, of two or more, and by at least half of the short fits' lead. **It holds.** Share of right pairs, mean per group:
+
+  | first slice | short, 12 (seeds 1, 2) | short, 600 | slow, 12 | slow, 600 | slow, with its best constant, 12 / 600 | slow, fibers, 12 / 600 |
+  |---|---|---|---|---|---|---|
+  | 14000 | 69.3, 95.5 | 100.0, 100.0 | 96.7 | 99.5 | 97.0 / 100.0 | 87.9 / 82.8 |
+  | 16800 | 61.4, 62.0 | 81.7, 83.7 | 54.0 | 80.7 | 81.5 / 82.8 | 84.4 / 80.8 |
+
 - turncount's store comes from a run over the whole scroll in which one number was given by hand, the density of a usual gap (`--usual-gap 1.38`), chosen on the tuning windows. Left alone it measures 1.24 in one window. Its weights were tuned on labels in other parts of the scroll.
 - On slices 14800 to 15200 the gain with the challenge's store turns into a loss after the correction with one constant (-3.6). With two numbers it is +5.2.
 - The brackets draw blocks, and groups within them. An interval from the six blocks alone (Student's t) is wider: 11.8 to 55.0 and 14.8 to 45.3 and 15.6 to 59.9 for the three gains of the weight, still clear of zero after both corrections. For turncount's store against the challenge's it is -3.2 to 19.3, and against its own lines -2.9 to 19.8.
@@ -76,7 +85,9 @@ What we claim: with this weight these fits count better, without a store, with t
   The rules changed on the way. Two seeds were planned. Memory and time forced a cut to one, and we called that one exploratory. It gained more than we had expected, because the trial on 8800 had shown little (75.3 at 12 and 76.8 at 600, fibers 80.7 and 76.0). So we put the second seed back and wrote down that it alone decides. It repeats the same blocks, patches, store and labels. In it 10 groups get better, 3 worse and 12 stay, and five groups carry most of the gain.
 
   Patches per step are 90 and 60, where villa would scale its defaults to 15 and 10 for this height. The labels were left out of the fits, but the same people made them and the patches, on the same surfaces, and the store was made along a fit that used them. At 600 the other losses end lower, too, which made us ask whether a longer fit at 12 catches up. In the one pair we ran (above) it didn't.
-- We looked for an earlier report and found none. The settings that villa keeps use 0, 12 or 24. We could not read the project's discussions.
+- An earlier heavier weight, which we found only later: an open [pull request 3100](https://github.com/ScrollPrize/villa/pull/3100) to villa by praysmld (opened on 2 December as #2840) uses 360 in `grad_mag` mode together with a changed loss. The settings that villa keeps use 0, 12 or 24. We could not read the project's discussions.
+
+- In full fits by the author of [PatchTies](https://github.com/mikulrai/PatchTies) 150 counted as well as 600 and cost less ([table](../../README.md#one-setting-that-gets-most-wrong-turn-counts-right)).
 
 To repeat the weight test, [set up villa](#set-it-up) (the run of turncount there is only needed for turncount's rows), fetch the inputs, and make the fits with villa's Python:
 
@@ -455,7 +466,7 @@ This is slice 15334, second seed. The place was chosen because the sheets lie fa
 
 ## What is not tested
 
-- **A full fit**: 30,000 steps, two flow stages, a fine flow field, the whole scroll. A longer plain fit may catch up with some of the difference. `--steps 8000` is a first look at that.
+- **A full fit of our own**: 30,000 steps, two flow stages, a fine flow field, the whole scroll. A longer plain fit may catch up with some of the difference. `--steps 8000` is a first look at that.
 - **Hand-traced fibers and turn numbers as further inputs**, which the challenge team uses too. The lines may add less then: [winding-ruler](https://github.com/pscamillo/winding-ruler) found that human windings add little where patches are dense.
 - **More scrolls than two.** The weight of 20 and the 100 lines per step were chosen on slices 8600 to 9000 of this scroll. The weights inside turncount were chosen on other windows of it, with labels of the same kind.
 - **Other weights for the controls.** They use the settings that were chosen for the lines.

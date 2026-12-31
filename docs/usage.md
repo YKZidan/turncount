@@ -99,6 +99,16 @@ print(nodes.position[:3], nodes.winding[:3])
 PYTHONPATH=eval python eval/film.py PHerc1545 --sense ACW --corner 600 700 --size 6000
 ```
 
+## Keep only what a second program confirms
+
+```sh
+python -m turncount.confirm FIRST SECOND OUT
+```
+
+FIRST is the store to cut down, for example `work/PHerc1545/z00000-20961-minus/winding_inference`. SECOND is a store of another program with one numbering for the whole scroll, like the `winding_inference` in the archives `PHerc1545-count.tar.xz` of [sheetwalk](https://github.com/musicowololo-source/sheetwalk/releases/tag/scrolls-1.1.0). Both have to be in voxels of the same volume, which is so for the seven scrolls on the first page. For PHerc0139 it is not: sheetwalk counted it in the scan 20260102150214, and turncount in 20250728140407.
+
+On every ray of FIRST the number of SECOND is looked up at every crossing. The two may differ by one whole number per ray. The crossings on which the most common difference holds are kept. OUT is a store again, with `confirmed.json`, which says how much is left. A scroll takes one to three minutes.
+
 ## Lay turns flat
 
 The [picture with the Greek letters](ink.md) was made with these two commands, after a run over the whole scroll. `--ink KEY --ink-only` draws a public ink prediction instead of the scan.

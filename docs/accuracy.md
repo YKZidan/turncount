@@ -1,6 +1,6 @@
 # More on the accuracy of the numbers
 
-The [README](../README.md#together-with-windsync) has the main numbers. This page holds the rest.
+The [README](../README.md#what-else-to-know) has the main numbers. This page holds the rest.
 
 ## All pairs that people have placed on Scroll 1
 
