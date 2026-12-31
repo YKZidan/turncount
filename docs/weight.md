@@ -110,7 +110,17 @@ PHerc. 332, two blocks of 400 slices, sheetwalk's store, tracks, 2,000 steps at 
 | 4400 | 42 | 21.5 / 28.1 % | 37.9 / 41.3 % | 75.2 and 71.8 % |
 | mean | | 27.9 / 35.0 % | 48.9 / 50.6 % | 78.3 and 73.8 % |
 
-By the rule that we wrote before these fits, 150 is ahead on a third scroll: on both blocks, and by at least 5 points in the mean. This is a first result. The same rule asks for fits with smaller steps on both blocks, and those count if they disagree. They and a third block (slices 2,800 to 3,200) are not done, and will be added here whatever they say. Neighbouring turns are mixed: 79.8 and 76.9 % on the first block, where 150 is behind, 61.8 and 73.3 % on the second. Over all distances 17.7 and 30.9 %, 10.8 and 17.1 %, so far apart most counts are still wrong. Two blocks, one seed, large steps.
+In these short fits 150 is ahead on both blocks, by 21 points in the mean. Neighbouring turns are mixed: 79.8 and 76.9 % on the first block, where 150 is behind, 61.8 and 73.3 % on the second. Over all distances 17.7 and 30.9 %, 10.8 and 17.1 %, so far apart most counts are still wrong. Two blocks, one seed, large steps.
+
+With smaller steps (6,000 at 1e-4, everything else the same):
+
+| first slice | weight 12 | weight 150 | fiber points on one turn, 12 and 150 |
+|---|---|---|---|
+| 6000 | 35.3 / 43.1 % | 55.9 / 57.0 % | 79.5 and 75.0 % |
+| 4400 | 20.6 / 31.0 % | 38.7 / 42.6 % | 76.6 and 70.4 % |
+| mean | 28.0 / 37.1 % | 47.3 / 49.8 % | 78.1 and 72.7 % |
+
+By the rule that we wrote before any of these fits, **150 holds on these two blocks of a third scroll:** it had to be ahead on each block and by at least 5 points in the mean. It is ahead by 21 points in the short fits and by 19 in these. After each fit's own best correction of the spacing 16 and 13 points are left. It costs 5 points of the fibers, and more than half of the pairs are still wrong at 150. Neighbouring turns are level on the first block (77.4 and 77.2 %) and better on the second (60.1 and 78.4 %). Over all distances 18.4 and 29.2 %, 11.8 and 17.8 %. One seed. Two more blocks that we had planned (first slices 7,200 and 5,200) were not fitted, for lack of time. A third one, at slices 2,800 to 3,200, was fitted and gives no result: we wanted to score it by 51 test lines of the challenge, taking each for a line on one sheet. They aren't. Each of them runs across about 38 turns and leaves the block, so that score (17 % at 12, 15 % at 150) says nothing about either fit.
 
 ## What it costs the surface
 
@@ -125,3 +135,5 @@ A right count is not yet a good surface. So we also asked the six fits with smal
 | pairs right, mean per group | 96.7 / 100.0 / 99.5 % | 54.0 / 85.5 / 80.7 % |
 
 The heavier the weight, the less closely the surface follows the patches that it was given, on both blocks. For traced fibers, which were not in the fits, our earlier short fits at 600 showed no such loss ([numbers](villa/README.md)). The ink is level. So what we can claim for 150 is the count, and not a better unrolled surface.
+
+**On patches that were not in the fit** we have one pair so far: the two short fits of [the example](../README.md#see-it-for-yourself), 16,800 to 17,200, tracks only, 2,000 large steps. At 12 and at 150, 57.2 and 58.1 % of the points lie within 5 voxels of the surface, 84.7 and 86.0 % are on their patch's main turn, and there are 568 and 502 jumps per metre. So this pair shows no cost. That doesn't cancel the table above: those fits had other steps and other inputs, and in the full fits of PatchTies the jumps along held-out patches go up by 14 % at 150. This is one block and one seed, looked at without a rule written before.

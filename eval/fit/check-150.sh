@@ -106,8 +106,8 @@ What it will do, all inside $work
 
 Room needed: about 3 GB. Free here: $free GB. Memory: about 6 GB.
 Time: the two fits took 82 minutes on the Linux computer where this was tested (4 cores, very busy
-with other work); single fits of this size took 36 to 54 minutes there before. The rest takes 5 to 10
-minutes. Not timed on a Mac. It says how long is left.
+with other work) and 11 minutes on a MacBook Air with an M5. The rest takes 5 to 10 minutes, and
+longer on a slow connection. It says how long is left.
 You can stop it with Ctrl-C and start it again with the same command. Finished parts are kept; a fit
 that was cut off starts again from its beginning. Keep the computer plugged in and the lid open.
 No admin rights, nothing outside that folder. To remove it all, delete the folder.
