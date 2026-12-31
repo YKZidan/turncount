@@ -64,7 +64,7 @@ With smaller steps the gain of store and weight together holds, by a rule writte
 - **turncount's store** has no certain lead over the challenge's own one, where there is one: 57 % each at 12, 92 against 85 % at 600. It has not been in a full fit.
 - **For PHerc. 139 sheetwalk's store fitted better.** In the fits with smaller steps, at 600, 72 % of the pairs are right with it and 59 % with turncount's, by AndreasHad's unrolling. By the published turns without five the two are level (57 and 59 %).
 
-[All fits, tables and limits](docs/weight.md). There is [a one-page note with a small patch](docs/villa/README.md), and `eval/fit/fair_test.py` repeats the fits. [All scores and settings, and an earlier test that was unfair](eval/fit/README.md).
+[All fits, tables and limits](docs/weight.md). There is [a one-page note with a small patch](docs/villa/README.md), and `eval/fit/fair_test.py` repeats the large-step fits on Scroll 1. The scripts for the fits with smaller steps, for the PHerc. 139 fits and for the scores by AndreasHad's unrolling aren't in this repository yet. [All scores and settings, and an earlier test that was unfair](eval/fit/README.md).
 
 ## Numbers that a second program confirms
 
@@ -183,7 +183,7 @@ pytest
 
 ## More
 
-- [All steps, options and output files](docs/usage.md), and how to repeat every score and the film
+- [All steps, options and output files](docs/usage.md), and how to repeat the accuracy scores and the film
 - [Stores and constraints in a spiral fit](docs/spiral_fit.md)
 - [The method](docs/method.md): the surface prediction is cut into small pieces of sheet. Neighbouring pieces are linked as "same sheet" or "next sheet", and the whole numbers that go against the least evidence are found by minimum cuts
 - [Accuracy in detail](docs/accuracy.md)
