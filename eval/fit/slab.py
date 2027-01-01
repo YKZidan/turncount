@@ -1,8 +1,8 @@
 """What the scripts of this test share: folders, villa's code, and the public labels of one slab.
 
 A slab is 400 slices of PHercParis4, or as many as the variable SLAB_HEIGHT says. All positions are
-in voxels of level 2 of the 2.4 um scan 20260411134726, so one voxel is 9.6 um. That is the frame of the published spiral dataset, of
-turncount's results and of the fits.
+in voxels of level 2 of the 2.4 um scan 20260411134726, so one voxel is 9.6 um. That is the frame of
+the published spiral dataset, of turncount's results and of the fits.
 
 For another scroll there is no such dataset. Its inputs come ready made in one folder (option
 --inputs), in which scroll.json says what differs from PHercParis4.

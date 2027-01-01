@@ -2,8 +2,9 @@
 
     python surface.py work/fit/z16800/small-12 work/fit/z16800/small-150 --patches truth/patches
 
-Needs the checked patches of PHercParis4 (`python eval/download.py patches`, 500 MB). The score says something
-only if the fits did not get them, so leave --patches of fit.py away. All fits must be of one slab. Three numbers for each fit:
+Needs the checked patches of PHercParis4 (`python eval/download.py patches`, 500 MB). The score
+says something only if the fits did not get them, so leave --patches of fit.py away. All fits must
+be of one slab. Three numbers for each fit:
 
 - within 5 voxels (48 um): points of patches so close to the fitted surface of their turn. About
   half would be by chance, since a turn is some 20 voxels wide.
@@ -12,8 +13,8 @@ only if the fits did not get them, so leave --patches of fit.py away. All fits m
 - jumps per metre: how often two neighbouring points of a patch lie on different turns, along its
   rows and columns.
 
-The distance is taken along the radius of the fitted spiral. If a patch falls into parts, the first two
-numbers count its largest part, and the jumps count all of them.
+The distance is taken along the radius of the fitted spiral. If a patch falls into parts, the first
+two numbers count its largest part, and the jumps count all of them.
 
 With more than one fit, the second table has the differences to the first one. Their intervals come
 from drawing whole blocks of 100 slices 10,000 times. They do not hold what another seed would
