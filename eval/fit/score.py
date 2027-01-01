@@ -75,14 +75,9 @@ def read_truth(slab: Slab, only: Path | None, file: str) -> dict[str, list[Line]
     return {"labels": labels, "fibers": fibers(slab), "same turn": same_turn_labels(slab)}
 
 
-def windings_in_fit(folder: Path, truth: dict[str, list[Line]]) -> Windings:
-    """Winding of every point in a fit: its radius there divided by the width of a turn.
-
-    Turns are cut at angle zero. Where a line passes that angle, villa's own function takes the jump
-    out. It needs consecutive points to be less than half a turn apart.
-    """
+def load_spiral(folder: Path):
+    """The fitted transform of villa: the object, the way from the scan to it, the width of a turn."""
     import torch
-    from sample_spiral import get_theta_and_radii, unwrap_shifted_radii
     from transforms import SpiralAndTransform
 
     model = torch.load(folder / "model.pt", weights_only=True)
@@ -101,8 +96,19 @@ def windings_in_fit(folder: Path, truth: dict[str, list[Line]]) -> Windings:
     )
     spiral.load_state_dict(model["state"])
     spiral.requires_grad_(False)
-    to_spiral = spiral.get_slice_to_spiral_transform()
-    width = spiral.get_dr_per_winding()
+    return spiral, spiral.get_slice_to_spiral_transform(), spiral.get_dr_per_winding()
+
+
+def windings_in_fit(folder: Path, truth: dict[str, list[Line]]) -> Windings:
+    """Winding of every point in a fit: its radius there divided by the width of a turn.
+
+    Turns are cut at angle zero. Where a line passes that angle, villa's own function takes the jump
+    out. It needs consecutive points to be less than half a turn apart.
+    """
+    import torch
+    from sample_spiral import get_theta_and_radii, unwrap_shifted_radii
+
+    _, to_spiral, width = load_spiral(folder)
 
     windings = {}
     for kind, lines in truth.items():

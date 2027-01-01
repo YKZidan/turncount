@@ -329,6 +329,26 @@ More fits:
 | `--slab 8600` | the other slab that we used. It needs its own run of turncount |
 | `--run-z0 0 --run-z1 18946` | takes the lines from a run over the whole scroll |
 
+## A longer section
+
+The two fits of [1,200 slices](../../docs/weight.md#the-surface-on-a-longer-section). The height comes from one variable, and `--rays` gets the challenge's store. Each fit took seven hours on two cores and 3.5 GB of memory.
+
+```sh
+export PYTHONPATH=src SLAB_HEIGHT=1200
+python=work/villa/spiral-fitting/.venv/bin/python
+$python eval/download.py patches
+$python eval/fit/prepare.py --slab 8400 --rays --constraints
+$python eval/fit/thin_tracks.py --slab 8400 --keep 3
+for weight in 12 150; do
+  $python eval/fit/fit.py --slab 8400 --steps 6000 --settings eval/fit/more_settings/long_$weight.toml \
+      --store work/fit/public/winding_inference --out work/fit/long_$weight
+done
+$python eval/fit/surface.py work/fit/long_12 work/fit/long_150 --patches truth/patches
+$python eval/fit/score.py work/fit/long_12 work/fit/long_150
+```
+
+Our fits were made in parts, with a version of `fit.py` that can go on after a stop. The version here begins with the same losses (we compared the first steps at 150).
+
 ## The files
 
 | File | What it does |
@@ -343,6 +363,10 @@ More fits:
 | `fiber_space.py` | how far fibers lie from their fitted surface, in voxels |
 | `compare_stores.py` | the first test with stores: 30 fits and their table |
 | `settings.toml` | every setting that differs from villa's defaults, with the default and the reason (for another scroll, `scroll.json` in its folder has some more) |
+| `surface.py` | how well the fitted surface lies on checked patches, with intervals for the difference of two fits |
+| `surface_results.json` | its counts for the fits on [the page about the weight](../../docs/weight.md#is-it-only-a-faster-start-or-another-seed) |
+| `thin_tracks.py` | keeps one track of every three, so that a taller slab fits into memory |
+| `more_settings/` | the settings of the fits with smaller steps, of the longer section and of the other scrolls |
 | `slab.py` | what the scripts share |
 
 `fit.py` hands the inputs to the fitter directly instead of through an object store. Losses, model, samplers and optimiser are villa's and are imported from the checkout.

@@ -1,7 +1,7 @@
 """What the scripts of this test share: folders, villa's code, and the public labels of one slab.
 
-A slab is 400 slices of PHercParis4. All positions are in voxels of level 2 of the 2.4 um scan
-20260411134726, so one voxel is 9.6 um. That is the frame of the published spiral dataset, of
+A slab is 400 slices of PHercParis4, or as many as the variable SLAB_HEIGHT says. All positions are
+in voxels of level 2 of the 2.4 um scan 20260411134726, so one voxel is 9.6 um. That is the frame of the published spiral dataset, of
 turncount's results and of the fits.
 
 For another scroll there is no such dataset. Its inputs come ready made in one folder (option
@@ -19,7 +19,7 @@ from pathlib import Path
 
 import numpy as np
 
-SLAB_HEIGHT = 400
+SLAB_HEIGHT = int(os.environ.get("SLAB_HEIGHT", "400"))     # slices
 VILLA_COMMIT = "ecd2c46e6d4c97efb8f18b3b1e0af4cb5f66e3ce"       # 23 December 2026
 FIBER_STEP = 4          # every fourth point of a fiber is scored
 FIBER_MIN_POINTS = 6    # ... if so many of them are in the slab
