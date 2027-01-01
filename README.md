@@ -1,6 +1,6 @@
 # turncount
 
-**One setting of villa's spiral fitter, `loss_weight_dense_spacing`, looks far too low at its default of 12. At 150, 93 % of the hand-marked turn counts are right instead of 76 %, in the one section tested in full.** Those full fits, on Scroll 1, are by the author of [PatchTies](https://github.com/mikulrai/PatchTies), who tested our proposal. The price is 27 % more jumps along the fibers. In our own, smaller fits on three scrolls 150 counts better than 12, too. A full fit on a second scroll is missing.
+**One setting of villa's spiral fitter, `loss_weight_dense_spacing`, looks far too low at its default of 12. At 150, 93 % of the hand-marked turn counts are right instead of 76 %, in the one section tested in full.** Those full fits, on Scroll 1, are by the author of [PatchTies](https://github.com/mikulrai/PatchTies), who tested our proposal. The price is 27 % more jumps along the fibers. In our own, smaller fits on three scrolls 150 counts better than 12, too. Two of those pairs ran all 30,000 steps, on a coarser grid, and there neither lead alone is certain. A full fit on a second scroll is missing.
 
 ```json
 {"loss_weight_dense_spacing": 150}
@@ -18,9 +18,9 @@ turncount itself is the program that led us there: it numbers the turns of a who
 
 ## Where 150 has been tried
 
-![Nine comparisons of 12 and 150 on three scrolls: in each one 150 has more pairs right, from 3 to 32 points more](docs/img/where_150.png)
+![Eleven comparisons of 12 and 150 on three scrolls: in each one 150 has more pairs right, from 3 to 32 points more](docs/img/where_150.png)
 
-*The nine rows of the table below, all in the fitter's default spacing mode. Two seeds in the first row, one in the others.*
+*The eleven rows of the table below, all in the fitter's default spacing mode. Two seeds in the first row, one in the others.*
 
 A pair is two marked points, and it is right if the fit has the right number of turns between them. The last column is the share of points of traced fibers that stay on one turn, as they should.
 
@@ -28,20 +28,22 @@ A pair is two marked points, and it is right if the fit has the right number of 
 |---|---|---|---|
 | Scroll 1, slices 8,500 to 9,000 | **full fits of PatchTies**, two seeds | **76 to 93 %** | 401 to 508 jumps |
 | Scroll 1, 11,200 to 11,600 | ours, all 30,000 steps, coarser grid, one seed | 61 to 70 %, not certain | 76 to 81 % |
+| Scroll 1, 15,200 to 15,600 | the same | 61 to 72 %, not certain | 89 to 88 % |
 | Scroll 1, 8,400 to 9,600 | ours, 6,000 steps, one seed | 62 to 76 % | 60 to 65 % |
 | Scroll 1, 14,000 to 14,400 | ours, 6,000 steps, with checked patches, one seed | 97 to 100 % | 88 to 87 % |
 | Scroll 1, 16,800 to 17,200 | the same | 54 to 86 % | 84 to 83 % |
 | Scroll 1, six blocks | ours, 2,000 large steps, turncount's store, one seed | 59 to 86 % | 77 to 76 % |
+| the same six blocks | ours, 2,000 large steps, the challenge's store, one seed | 56 to 79 % | 77 to 78 % |
 | PHerc. 139, two blocks | ours, 6,000 steps, sheetwalk's store, one seed | 35 to 63 % | |
 | PHerc. 139, five blocks | ours, 2,000 large steps, turncount's store, one seed | 33 to 55 % | |
 | PHerc. 332, two blocks | ours, 6,000 steps, sheetwalk's store, one seed | 28 to 47 % | 78 to 73 % |
 
 On PHerc. 139 the yardstick is [AndreasHad's unrolling](https://github.com/AndreasHad04/pherc139-unrolled). By the challenge's published turns the two blocks go from 46 to 56 % without five doubtful ones, and from 28 to 41 % with all of them. The five blocks go from 52 to 66 % without, and with all of them no gain is certain.
 
-- **On Scroll 1 most of the gain is better spacing of the turns.** One correction of the spacing, learned from the marks, takes away most of 150's lead in our slower fits there (17 points become 4, and 14 become 2 on the longer section). A fit can't make that correction by itself, because it needs marks. The weight needs none. On the other two scrolls most of the lead stays in our fits with smaller steps (28 of 28 points on PHerc. 139, 13 of 19 on PHerc. 332).
+- **On Scroll 1 most of the gain is better spacing of the turns.** One correction of the spacing, learned from the marks, takes away most of 150's lead in most of our slower fits there (17 points become 4, 14 become 2 on the longer section, and 11 become 1 on slices 15,200 to 15,600, but on 11,200 to 11,600 nothing is lost). A fit can't make that correction by itself, because it needs marks. The weight needs none. On the other two scrolls most of the lead stays in our fits with smaller steps (28 of 28 points on PHerc. 139, 13 of 19 on PHerc. 332).
 - **The price** is in the full fits: 27 % more jumps along the fibers at 150, 56 % at 600, and 14 and 52 % more along checked patches that the fits had not seen.
 - **The unrolled surface:** on our longer section it lies better at 150. Of the points of checked patches that the fits had not seen, 62 % are within 5 voxels of it instead of 59 (by chance it would be about 52), and 80 % on the right turn instead of 76. That is one section, one seed and 6,000 of 30,000 steps, and up to there the lead [does not shrink](docs/weight.md#is-it-only-a-faster-start-or-another-seed). In short fits on six blocks a heavier weight shows [no clear change](docs/weight.md#patches-that-the-short-fits-had-not-seen), and on two blocks where the patches were in the fit it follows them [less closely](docs/weight.md#what-it-costs-the-surface). Predicted ink is level where we measured it.
-- **What is open:** the full fits cover one section of one scroll, with pairs 1 to 6 turns apart that PatchTies' author had looked at before. That author calls no value the best and wants 150 tested elsewhere before anyone makes it a default. The store in those fits was made along a fit that had used such marks. With turncount's, which has not seen them, the gain is there in our short fits ([59 to 86 %](docs/weight.md#a-store-that-has-not-seen-the-marks), 11 points of it, 0.4 to 23, left after the correction of the spacing, one seed). On PHerc. 332 about half of the pairs are still wrong at 150.
+- **What is open:** the full fits cover one section of one scroll, with pairs 1 to 6 turns apart that PatchTies' author had looked at before. That author calls no value the best and wants 150 tested elsewhere before anyone makes it a default. The store in those fits was made along a fit that had used such marks. With turncount's, which has not seen them, the gain is there in our short fits ([59 to 86 %](docs/weight.md#a-store-that-has-not-seen-the-marks), 11 points of it, 0.4 to 23, left after the correction of the spacing, one seed), and about as large as with the challenge's store in the same fits (56 to 79 %). On PHerc. 332 about half of the pairs are still wrong at 150.
 - **We are not the first to raise it.** An open [pull request 3100](https://github.com/ScrollPrize/villa/pull/3100) to villa by praysmld, whose work goes back to November, uses 360 in full fits, in the fitter's other spacing mode and together with other changes. There 600 gave too few turns on PHerc. 343. We had proposed 600 from small fits, and PatchTies' test showed that 150 counts as well and costs less.
 
 [Everything about these fits](docs/weight.md): the table of PatchTies, all our tables, the rules that we wrote first, and what failed. [A one-page note with a small patch](docs/villa/README.md) is there for villa.
@@ -71,7 +73,7 @@ If you use overrides already, add the setting inside the same braces. In villa's
 
 turncount makes its store from the public surface prediction and lasagna volumes. It trains no network (its weights were tuned on parts of Scroll 1).
 
-- **In a fit:** at a weight of 600 a fit with its store keeps the surface that a fit without a store loses. Of the points of patches that the fits had not seen 80 % are on the right turn instead of 76, with a fifth fewer jumps. At 12 the two are level ( six blocks of Scroll 1, short fits, two seeds. It is the one of six comparisons that passes [the rule we wrote first](docs/weight.md#patches-that-the-short-fits-had-not-seen)). It has no certain lead over the challenge's own store, where there is one, and on PHerc. 139 sheetwalk's store fitted better. It has not been in a full fit.
+- **In a fit:** at a weight of 600 a fit with its store keeps the surface that a fit without a store loses. Of the points of patches that the fits had not seen 80 % are on the right turn instead of 76, with a fifth fewer jumps. At 12 the two are level (six blocks of Scroll 1, short fits, two seeds. It is the one of six comparisons that passes [the rule we wrote first](docs/weight.md#patches-that-the-short-fits-had-not-seen)). It has no certain lead over the challenge's own store, where there is one, and on PHerc. 139 sheetwalk's store fitted better. It has not been in a full fit.
 - **As a second count:** for seven scrolls we cut its store down to the numbers that [sheetwalk](https://github.com/musicowololo-source/sheetwalk), by another author, gives as well. On PHerc. 139, 94 % of the pairs in what is left are right, against 85 % in the whole store and 80 % in sheetwalk's. Only 11 % of the pairs get an answer, against 18 and 26 %. Agreement is no proof, because both programs read the same surface prediction. And in a fit the confirmed store is no better than the whole one. [All of it, and how far to trust it](docs/confirmed.md).
 
 ## Take the files
