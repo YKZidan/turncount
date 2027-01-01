@@ -134,6 +134,21 @@ A right count is not yet a good surface. So we also asked the six fits with smal
 | share of the surface with predicted ink | 5.2 / 5.2 / 5.4 % | 7.4 / 7.3 / 7.1 % |
 | pairs right, mean per group | 96.7 / 100.0 / 99.5 % | 54.0 / 85.5 / 80.7 % |
 
-The heavier the weight, the less closely the surface follows the patches that it was given, on both blocks. For traced fibers, which were not in the fits, our earlier short fits at 600 showed no such loss ([numbers](villa/README.md)). The ink is level. So what we can claim for 150 is the count, and not a better unrolled surface.
+The heavier the weight, the less closely the surface follows the patches that it was given, on both blocks. For traced fibers, which were not in the fits, our earlier short fits at 600 showed no such loss ([numbers](villa/README.md)). The ink is level. So on these two blocks 150 shows a better count, and not a better surface.
 
-**On patches that were not in the fit** we have one pair so far: the two short fits of [the example](../README.md#see-it-for-yourself), 16,800 to 17,200, tracks only, 2,000 large steps. At 12 and at 150, 57.2 and 58.1 % of the points lie within 5 voxels of the surface, 84.7 and 86.0 % are on their patch's main turn, and there are 568 and 502 jumps per metre. So this pair shows no cost. That doesn't cancel the table above: those fits had other steps and other inputs, and in the full fits of PatchTies the jumps along held-out patches go up by 14 % at 150. This is one block and one seed, looked at without a rule written before.
+**On patches that were not in the fit** our first pair is the two short fits of [the example](../README.md#see-it-for-yourself), 16,800 to 17,200, tracks only, 2,000 large steps. At 12 and at 150, 57.2 and 58.1 % of the points lie within 5 voxels of the surface, 84.7 and 86.0 % are on their patch's main turn, and there are 568 and 502 jumps per metre. So this pair shows no cost. That doesn't cancel the table above: those fits had other steps and other inputs, and in the full fits of PatchTies the jumps along held-out patches go up by 14 % at 150. This is one block and one seed, looked at without a rule written before.
+
+## The surface on a longer section
+
+Slices 8,400 to 9,600 of Scroll 1, three times as long as our other fits, 6,000 steps at 1e-4, one third of the tracks, seed 1. The checked patches, the traced fibers and the marked pairs were all left out of the fits.
+
+| | weight 12 | weight 150 |
+|---|---|---|
+| patch points within 5 voxels of the surface | 59.2 % | 62.0 % |
+| patch points on their patch's main turn | 75.7 % | 80.2 % |
+| jumps to another turn per metre of patch | 699 | 624 |
+| fiber points on one turn | 60.1 % | 64.7 % |
+| pairs right, mean per row | 62.0 % | 76.3 % |
+| surface with predicted ink | 4.3 % | 4.3 % |
+
+By the rule that we wrote before these fits, 150 gives a better surface on this section. It is one section and one seed.
