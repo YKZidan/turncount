@@ -349,6 +349,25 @@ $python eval/fit/score.py work/fit/long_12 work/fit/long_150
 
 Our fits were made in parts, with a version of `fit.py` that can go on after a stop. The version here begins with the same losses (we compared the first steps at 150).
 
+## All 30,000 steps
+
+The two pairs of [full length](../../docs/weight.md#full-length-on-other-sections), made on a MacBook Air with an M5. Two fits side by side, with two threads each, took 193 and 212 minutes and up to 4.5 GB of memory each.
+
+```sh
+export PYTHONPATH=src
+python=work/villa/spiral-fitting/.venv/bin/python
+for slab in 11200 15200; do
+  $python eval/fit/prepare.py --slab $slab --rays --constraints
+  for weight in 12 150; do
+    $python eval/fit/fit.py --slab $slab --threads 2 --settings eval/fit/more_settings/full_$weight.toml \
+        --store work/fit/public/winding_inference --out work/fit/full-$slab-$weight
+  done
+  $python eval/fit/score.py work/fit/full-$slab-12 work/fit/full-$slab-150
+done
+```
+
+The loop above makes them one after the other. Ours ran with villa at `9ee16eb`. The scripts here were written for `ecd2c46` and warn about that.
+
 ## The files
 
 | File | What it does |
@@ -490,7 +509,7 @@ This is slice 15334, second seed. The place was chosen because the sheets lie fa
 
 ## What is not tested
 
-- **A full fit of our own**: 30,000 steps, two flow stages, a fine flow field, the whole scroll. A longer plain fit may catch up with some of the difference. `--steps 8000` is a first look at that.
+- **A full fit of our own**: 30,000 steps, two flow stages, a fine flow field, the whole scroll. Two pairs at 12 and 150 have [all the steps](#all-30000-steps), on the coarser grid. The lines have no such fit, and a longer plain fit may catch up with some of the difference.
 - **Hand-traced fibers and turn numbers as further inputs**, which the challenge team uses too. The lines may add less then: [winding-ruler](https://github.com/pscamillo/winding-ruler) found that human windings add little where patches are dense.
 - **More scrolls than two.** The weight of 20 and the 100 lines per step were chosen on slices 8600 to 9000 of this scroll. The weights inside turncount were chosen on other windows of it, with labels of the same kind.
 - **Other weights for the controls.** They use the settings that were chosen for the lines.

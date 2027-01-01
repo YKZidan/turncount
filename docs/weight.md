@@ -302,23 +302,23 @@ We call a surface better only if all three numbers say so and the 95 % interval 
 
 ## A store that has not seen the marks
 
-The challenge's store was made along a fit that used the marked points, so a weight that makes a fit follow it could gain from that alone. turncount's store has not seen them. So we made the same short fits with it at 150, on six blocks of Scroll 1, seed 1, with a rule written first: ahead on at least four blocks, and the 95 % interval above zero.
+The challenge's store was made along a fit that used the marked points, so a weight that makes a fit follow it could gain from that alone. turncount's store has not seen them. So we made the same short fits with it at 150, on six blocks of Scroll 1, two seeds, with a rule written first: ahead on at least four blocks, and the 95 % interval above zero. (We added the second seed after the first one was scored, and kept the rule.)
 
 | turncount's store, six blocks | weight 12 | weight 150 | 150 minus 12 |
 |---|---|---|---|
-| pairs right, mean of 31 marked rows | 58.6 % | 85.7 % | +27.0 (11.6 to 44.9) |
-| the same after one correction of the spacing for each, learned from the marks of the other blocks | 73.4 % | 84.3 % | +10.9 (0.4 to 23.1) |
-| neighbours | 86.6 % | 95.1 % | +8.5 (2.4 to 12.1) |
-| fiber points on one turn | 77.0 % | 75.5 % | -1.4 (-3.4 to 0.2) |
-| fiber points on one turn, after that correction | 80.9 % | 75.9 % | -5.0 (-7.0 to -3.4) |
-| points of unseen patches within 5 voxels | 54.5 % | 57.7 % | +3.3 (1.5 to 5.0) |
-| on their main turn | 78.8 % | 79.6 % | +0.8 (-1.8 to 3.4) |
+| pairs right, mean of 31 marked rows | 57.3 % | 84.9 % | +27.7 (11.6 to 45.6) |
+| the same after one correction of the spacing for each, learned from the marks of the other blocks | 71.8 % | 85.0 % | +13.2 (3.0 to 25.7) |
+| neighbours | 86.6 % | 94.5 % | +7.9 (2.8 to 11.7) |
+| fiber points on one turn | 77.2 % | 75.8 % | -1.3 (-2.8 to 0.1) |
+| fiber points on one turn, after that correction | 81.0 % | 76.4 % | -4.6 (-6.0 to -3.3) |
+| points of unseen patches within 5 voxels | 54.8 % | 57.9 % | +3.1 (1.3 to 4.9) |
+| on their main turn | 79.0 % | 79.8 % | +0.8 (-2.0 to 3.6) |
 
-**By that rule 150 also helps on Scroll 1 with a store that hasn't seen the marks.** It is ahead on all six blocks, by 5 to 69 points, and on five of them after the correction. The price shows there: with the spacing corrected, 5 points of the fibers are lost. On the surface there is no clear change by [our rule](#patches-that-the-short-fits-had-not-seen), though it lies a little closer to the patches. At 200, in fits that existed before, 88.1 % of the pairs are right, and at 600 about 92 % (two seeds).
+**By that rule 150 also helps on Scroll 1 with a store that hasn't seen the marks.** It is ahead on all six blocks, by 3 to 68 points, and on five of them after the correction. The price shows there: with the spacing corrected, 5 points of the fibers are lost. The first seed alone had 58.6 and 85.7 % of the pairs right. On the surface there is no clear change by [our rule](#patches-that-the-short-fits-had-not-seen), though it lies a little closer to the patches. At 200, in fits that existed before, 88.1 % of the pairs are right, and at 600 about 92 % (two seeds).
 
-**With the challenge's store**, in the same fits and by the same rule, 150 helps too: from 56.3 to 79.1 % of the pairs, +22.8 (13.1 to 34.9), ahead on all six blocks. After the correction of the spacing it is 71.7 and 80.2 %, +8.5 (0.2 to 19.0), ahead on five. That is just clear of zero, and not by stricter intervals. The fibers are level as they are (76.9 and 77.5 %). After the correction 2 points are lost (80.8 and 78.8 %, -3.7 to 0.2), which isn't certain. The surface shows no clear change. The store that hasn't seen the marks gains about as much as the one that has. At 150 turncount's store has 85.7 % and the challenge's 79.1 %, and that difference isn't certain (-3.8 to 17.1).
+**With the challenge's store**, in the same fits with one seed and by the same rule, 150 helps too: from 56.3 to 79.1 % of the pairs, +22.8 (13.1 to 34.9), ahead on all six blocks. After the correction of the spacing it is 71.7 and 80.2 %, +8.5 (0.2 to 19.0), ahead on five. That is just clear of zero, and not by stricter intervals. The fibers are level as they are (76.9 and 77.5 %). After the correction 2 points are lost (80.8 and 78.8 %, -3.7 to 0.2), which isn't certain. The surface shows no clear change. The store that hasn't seen the marks gains about as much as the one that has. At 150, with that seed, turncount's store has 85.7 % and the challenge's 79.1 %, and that difference isn't certain (-3.8 to 17.1).
 
-One seed and large steps. turncount's weights were tuned on marks in other windows of this scroll.
+Large steps, and one seed for the challenge's store. turncount's weights were tuned on marks in other windows of this scroll.
 
 ## How to repeat it
 
