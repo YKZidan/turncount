@@ -3,6 +3,7 @@
 - [The full fits of PatchTies](#the-full-fits-of-patchties)
 - [Where the setting comes from](#where-the-setting-comes-from), our small fits
 - [The short fits](#the-short-fits), [with smaller steps](#with-smaller-steps), and [on a third scroll](#a-third-scroll)
+- [PHerc. 139 with sheetwalk's store](#pherc-139-with-sheetwalks-store)
 - [All 30,000 steps on other sections](#full-length-on-other-sections)
 - The unrolled surface: [what it costs](#what-it-costs-the-surface), [a longer section](#the-surface-on-a-longer-section), [is it only a faster start](#is-it-only-a-faster-start-or-another-seed), [six blocks](#patches-that-the-short-fits-had-not-seen)
 - [A store that has not seen the marks](#a-store-that-has-not-seen-the-marks)
@@ -23,7 +24,7 @@ By the author of [PatchTies](https://github.com/mikulrai/PatchTies), with 30,000
 - **The price:** the fitted turn jumps more often along a fiber that stays on one sheet, by 27 % at 150 and by 56 % at 600. Along the checked patches in the fit it is 14 and 91 %. Along patches that were held out it is 14 and 52 %.
 - **The surface** gets better in two of PatchTies' measures at 600: it crosses from sheet to sheet 41 times per metre in place of 51, and 64 % of it lies on one winding of the team's own surface, against 53 %. Two others, the area of held-out patches and the share close to a predicted sheet, show no clear change. At 150 only the area of held-out patches was measured, with no clear change. **Our own small fits point to a cost:** on two blocks of Scroll 1, 74 and 78 % of the points of checked patches lie within 5 voxels of the fitted surface at 12, 70 and 72 % at 150, and 63 and 67 % at 600. These patches were in the fits, and no rule was written before. The share of the surface with predicted ink is level ([numbers](#what-it-costs-the-surface)). So on those two blocks we claim a better count, and not a better surface.
 - **What we recommend now is 150, not our 600.** To try it, put the line above into `FIT_SPIRAL_CONFIG_OVERRIDES` and compare with your default. In our own fits with smaller steps 150 was ahead of 12 on both blocks and of 600 on one, level with it on the other, and lost few fibers ([below](#where-the-setting-comes-from)).
-- **What is open:** these fits cover one section of one scroll, slices 8,500 to 9,000 of PHerc. Paris 4. The pairs are 1 to 6 turns apart, and PatchTies' author had looked at them while designing the method. That author calls no value the best and wants 150 tested elsewhere before anyone makes it a default. We did that in small fits on PHerc. 139, where it kept at least two thirds of the gain of 600 ([below](#where-the-setting-comes-from)), and on PHerc. 332, two blocks, one seed, where it raised the pairs right from 28 to 49 % in short fits and from 28 to 47 % with smaller steps. The price: fiber points that stay on one turn went from 78 to 74 % in the short fits and from 78 to 73 % with smaller steps ([numbers](#a-third-scroll)). A full fit of either is missing. On Scroll 1 there is room elsewhere, too: in PatchTies' full fits of two other windows of 1,000 slices the default has 73 to 87 % of the pairs right. Nobody has tried 150 there in full fits. In our own pair with the full 30,000 steps, slices 11,200 to 11,600 of Scroll 1, 60.7 and 70.4 % of the pairs are right at 12 and 150, mean of 28 rows, one seed ([numbers](#full-length-on-other-sections)). On a section three times as long, 59.2 and 62.0 % of the points of checked patches that the fits had not seen lie within 5 voxels of the surface at 12 and 150 ([numbers](#the-surface-on-a-longer-section)).
+- **What is open:** these fits cover one section of one scroll, slices 8,500 to 9,000 of PHerc. Paris 4. The pairs are 1 to 6 turns apart, and PatchTies' author had looked at them while designing the method. That author calls no value the best and wants 150 tested elsewhere before anyone makes it a default. We did that in small fits on PHerc. 139, where it kept at least two thirds of the gain of 600 ([below](#where-the-setting-comes-from)) and also helped with sheetwalk's store ([35 to 63 %](#pherc-139-with-sheetwalks-store)), and on PHerc. 332, two blocks, one seed, where it raised the pairs right from 28 to 49 % in short fits and from 28 to 47 % with smaller steps. The price: fiber points that stay on one turn went from 78 to 74 % in the short fits and from 78 to 73 % with smaller steps ([numbers](#a-third-scroll)). A full fit of either is missing. On Scroll 1 there is room elsewhere, too: in PatchTies' full fits of two other windows of 1,000 slices the default has 73 to 87 % of the pairs right. Nobody has tried 150 there in full fits. In our own pair with the full 30,000 steps, slices 11,200 to 11,600 of Scroll 1, 60.7 and 70.4 % of the pairs are right at 12 and 150, mean of 28 rows, one seed ([numbers](#full-length-on-other-sections)). On a section three times as long, 59.2 and 62.0 % of the points of checked patches that the fits had not seen lie within 5 voxels of the surface at 12 and 150 ([numbers](#the-surface-on-a-longer-section)).
 - **We are not the first to raise it.** An open [pull request 3100](https://github.com/ScrollPrize/villa/pull/3100) to villa by praysmld, whose work goes back to November, uses 360 in full fits, in the fitter's other spacing mode (`grad_mag`) and together with a changed loss and a measured density. It also shows a limit: there 600 gave too few turns on PHerc. 343, and 1,000 bent a sheet of PHerc. 0211 until its letters were gone.
 
 ## Where the setting comes from
@@ -182,6 +183,20 @@ With smaller steps (6,000 at 1e-4, everything else the same):
 
 By the rule that we wrote before any of these fits, **150 holds on these two blocks of a third scroll:** it had to be ahead on each block and by at least 5 points in the mean. It is ahead by 21 points in the short fits and by 19 in these. After each fit's own best correction of the spacing 16 and 13 points are left. It costs 5 points of the fibers, and more than half of the pairs are still wrong at 150. Neighbouring turns are level on the first block (77.4 and 77.2 %) and better on the second (60.1 and 78.4 %). Over all distances 18.4 and 29.2 %, 11.8 and 17.8 %. One seed. Two more blocks that we had planned (first slices 7,200 and 5,200) were not fitted, for lack of time. A third one, at slices 2,800 to 3,200, was fitted and gives no result: we wanted to score it by 51 test lines of the challenge, taking each for a line on one sheet. They aren't. Each of them runs across about 38 turns and leaves the block, so that score (17 % at 12, 15 % at 150) says nothing about either fit.
 
+## PHerc. 139 with sheetwalk's store
+
+Whoever fits this scroll today would start from [sheetwalk](https://github.com/musicowololo-source/sheetwalk)'s store, which did best there in our fits at 600. So we tried 150 with it, too: two blocks, 6,000 steps at 1e-4, tracks, one seed, rule written first. Two more blocks were planned (first slices 5,200 and 6,400). We dropped them for lack of time before any score. Each cell is as it is / after the fit's own best correction of the spacing:
+
+| pairs right, mean of two blocks | weight 12 | weight 150 | weight 600 |
+|---|---|---|---|
+| by AndreasHad's unrolling, up to ten turns apart | 34.5 / 34.8 % | 62.6 / 63.1 % | 72.3 / 72.5 % |
+| by the published turns without five doubtful ones | 45.5 / 48.3 % | 56.2 / 57.9 % | 56.6 / 58.3 % |
+| by every published turn | 27.7 / 36.6 % | 40.8 / 44.2 % | 42.3 / 44.9 % |
+| neighbours, by AndreasHad's unrolling | 71.2 / 72.0 % | 82.7 / 84.8 % | 85.1 / 87.5 % |
+| points of found tracks on one turn | 94.0 % | 92.0 % | 91.3 % |
+
+**By that rule 150 also helps with sheetwalk's store.** It is ahead of 12 on both blocks by all three yardsticks. The correction of the spacing takes nothing of the lead away by AndreasHad's unrolling, where 600 is better still by 10 points. By every published turn 13 points become 8. The price is 2 points of the tracks, which were an input of these fits. sheetwalk counted another scan of this scroll, and its store was moved into this one.
+
 ## What it costs the surface
 
 A right count is not yet a good surface. So we also asked the six fits with smaller steps on Scroll 1 (checked patches, the challenge's store, seed 1) how well their surface lies on the papyrus. We looked at this after those fits existed, no rule was written before, and the checked patches were in the fit.
@@ -228,6 +243,10 @@ Slices 8,400 to 9,600 of Scroll 1, three times as long as our other fits, 6,000 
 
 By the rule that we wrote before these fits, 150 gives a better surface on this section. It is one section and one seed.
 
+![The longest row of marked points on this section, at 12 and at 150: 3 and 27 of 43 points have the right count from the first one](img/long_row.jpg)
+
+*Slice 8,750, the longest marked row of the section. Orange: where the fit puts the turns. Green: the count from the first point is right. At 12 it is off from the fifth point on. At 150 it is right up to turn 30, except at two points near turn 15, and then slips by one, so the last third is wrong.*
+
 ## Is it only a faster start, or another seed?
 
 Three objections to the longer section, raised by a reviewer, with the rules for the answers written before we looked.
@@ -268,9 +287,21 @@ We call a surface better only if all three numbers say so and the 95 % interval 
 
 ## A store that has not seen the marks
 
-The challenge's store was made along a fit that used the marked points, so a weight that makes a fit follow it could gain from that alone. turncount's store has not seen them. With it, in the same short fits on six blocks of Scroll 1, seed 1, going from 12 to 200 takes the pairs right from 58.6 to 88.1 %, mean over 31 marked rows (+29.5, 16.4 to 45.5), and it is ahead on all six blocks. After one correction of the spacing for each fit, learned from the marks of the other blocks, 14.5 points are left (7.2 to 24.1). Fiber points on one turn go from 77.0 to 75.7 %.
+The challenge's store was made along a fit that used the marked points, so a weight that makes a fit follow it could gain from that alone. turncount's store has not seen them. So we made the same short fits with it at 150, on six blocks of Scroll 1, seed 1, with a rule written first: ahead on at least four blocks, and the 95 % interval above zero.
 
-This is not the test that we set ourselves. Our rule was written for 150, and those fits aren't finished. These at 200 existed already. turncount's weights were tuned on marks in other windows of this scroll.
+| turncount's store, six blocks | weight 12 | weight 150 | 150 minus 12 |
+|---|---|---|---|
+| pairs right, mean of 31 marked rows | 58.6 % | 85.7 % | +27.0 (11.6 to 44.9) |
+| the same after one correction of the spacing for each, learned from the marks of the other blocks | 73.4 % | 84.3 % | +10.9 (0.4 to 23.1) |
+| neighbours | 86.6 % | 95.1 % | +8.5 (2.4 to 12.1) |
+| fiber points on one turn | 77.0 % | 75.5 % | -1.4 (-3.4 to 0.2) |
+| fiber points on one turn, after that correction | 80.9 % | 75.9 % | -5.0 (-7.0 to -3.4) |
+| points of unseen patches within 5 voxels | 54.5 % | 57.7 % | +3.3 (1.5 to 5.0) |
+| on their main turn | 78.8 % | 79.6 % | +0.8 (-1.8 to 3.4) |
+
+**By that rule 150 also helps on Scroll 1 with a store that hasn't seen the marks.** It is ahead on all six blocks, by 5 to 69 points, and on five of them after the correction. The price shows there: with the spacing corrected, 5 points of the fibers are lost. On the surface there is no clear change by [our rule](#patches-that-the-short-fits-had-not-seen), though it lies a little closer to the patches. At 200, in fits that existed before, 88.1 % of the pairs are right, and at 600 about 92 % (two seeds).
+
+One seed and large steps. turncount's weights were tuned on marks in other windows of this scroll.
 
 ## How to repeat it
 
