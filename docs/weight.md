@@ -138,6 +138,21 @@ The heavier the weight, the less closely the surface follows the patches that it
 
 **On patches that were not in the fit** our first pair is the two short fits of [the example](../README.md#see-it-for-yourself), 16,800 to 17,200, tracks only, 2,000 large steps. At 12 and at 150, 57.2 and 58.1 % of the points lie within 5 voxels of the surface, 84.7 and 86.0 % are on their patch's main turn, and there are 568 and 502 jumps per metre. So this pair shows no cost. That doesn't cancel the table above: those fits had other steps and other inputs, and in the full fits of PatchTies the jumps along held-out patches go up by 14 % at 150. This is one block and one seed, looked at without a rule written before.
 
+## Full length on other sections
+
+30,000 steps at villa's own learning rate, tracks, the challenge's store, seed 1, on a laptop, run by an AI agent. The coarser grid, one flow stage, the fewer samples and `shell_min_confidence` 0 are as in our other fits, so it is villa's full number of steps and not its default fit. We chose the sections before the fits because they have the most marked rows. The corrected column has 12 after its own best correction of the spacing, learned from the marks.
+
+**Slices 11,200 to 11,600:**
+
+| | weight 12 | weight 12, corrected | weight 150 | 150 minus 12 (95 % interval) |
+|---|---|---|---|---|
+| pairs right, mean of 28 marked rows | 60.7 % | 58.2 % | 70.4 % | +9.7 (-0 to +21) |
+| all 613 pairs | 54.6 % | 56.3 % | 64.9 % | +10.3 (-5 to +19) |
+| neighbours | 88.0 % | 85.9 % | 88.0 % | +0.0 (-6 to +5) |
+| fiber points on one turn | 76.2 % | 75.3 % | 81.1 % | +4.9 (+2 to +8) |
+
+150 is ahead by 9.7 points, which is not a certain gain. Our rule asks for two sections, so this one alone decides nothing. The second one (slices 15,200 to 15,600) will be added here whatever it says.
+
 ## The surface on a longer section
 
 Slices 8,400 to 9,600 of Scroll 1, three times as long as our other fits, 6,000 steps at 1e-4, one third of the tracks, seed 1. The checked patches, the traced fibers and the marked pairs were all left out of the fits.
